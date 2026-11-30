@@ -88,6 +88,16 @@ export default async function Home() {
         ))}
       </ul>
 
+      <p className="mt-6 text-sm">
+        <Link
+          href="/model"
+          className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+        >
+          See what the model answers for each of them
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </p>
+
       <Card className="mt-6 bg-muted/40">
         <CardContent className="flex gap-3 text-sm">
           <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

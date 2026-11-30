@@ -34,6 +34,10 @@ export default async function Masthead({ theme }: { theme: Theme }) {
               <Link href="/reports">Reports</Link>
             </Button>
           ) : null}
+          {/* Public: what the model answers can be seen before anybody signs in. */}
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/model">Model</Link>
+          </Button>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
