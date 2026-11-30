@@ -114,13 +114,18 @@ export function refusalMessage(status: number): string {
     case 400:
       return "That request was not built right.";
     case 403:
-      return "Your access token does not allow that.";
+      // Either the token lacks the scope, or this report is not this person's to touch: the API does not say
+      // which, and neither does this.
+      return "That is not yours to do.";
     case 404:
       return "No such report.";
     case 409:
       return "The report has moved on. Reload the page.";
     case 422:
       return "The title or the amount was refused.";
+    case 503:
+      // Clavia or OpenFGA could not answer. A decision engine that says nothing is never a yes.
+      return "Nobody could say whether that is allowed. Try again in a moment.";
     default:
       return `The API refused the request (${status}).`;
   }

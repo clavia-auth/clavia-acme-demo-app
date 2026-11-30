@@ -74,7 +74,8 @@ describe("formatMoney", () => {
 
 describe("refusalMessage", () => {
   it("says what to do next, and never what was sent", () => {
-    expect(refusalMessage(403)).toMatch(/access token/);
+    expect(refusalMessage(403)).toMatch(/not yours/);
+    expect(refusalMessage(503)).toMatch(/Nobody could say/);
     expect(refusalMessage(409)).toMatch(/Reload/);
     expect(refusalMessage(418)).toContain("418");
   });

@@ -24,5 +24,20 @@ without a session sees.
 | 11  | Bob files one of his own and submits it     | No approve button on his own: nobody decides their own, and the API answers 403 if asked    |
 | 12  | Carol (finance) opens one of Alice's drafts | Nothing to do until it is submitted                                                         |
 
-Slices to come: OpenFGA decisions (a manager approves their own team's reports only, finance above an amount),
-step-up (a large amount asks for a second factor, RFC 9470), and a third-party application with consent.
+## Relationships, not scopes
+
+With `ACME_AUTHORIZATION=relationships` the API asks Clavia, which asks OpenFGA. The scopes still decide what an
+application may ask for; the model decides which report.
+
+| #   | Scenario                                      | What to watch                                                                  |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| 13  | Bob approves Alice's report (both in `field`) | Allowed: he manages her team                                                   |
+| 14  | Bob opens Dave's report (`back-office`)       | Not even visible: 404, because the API never confirms somebody else's          |
+| 15  | Carol (finance) decides a €42 report          | Refused: finance decides from €500 up, which the relationship's condition says |
+| 16  | Carol decides a €600 report, in either team   | Allowed                                                                        |
+| 17  | Charlie (admin) decides anything, in any team | Allowed, at any amount                                                         |
+| 18  | Anybody decides their own                     | Refused by the model itself (`but not employee`), not by the API's code        |
+| 19  | Stop OpenFGA, then open `/reports`            | 503 and "nobody could say": no answer is never a yes                           |
+
+Slices to come: step-up (a large amount asks for a second factor, RFC 9470), and a third-party application with
+consent.
