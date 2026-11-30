@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("a visitor without a session sees the public page and a way in", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Acme Expenses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in as somebody" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
     "/auth/sign-in?return_to=/me",

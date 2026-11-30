@@ -1,7 +1,16 @@
 import Link from "next/link";
+
 import { approveReport, rejectReport, submitReport } from "../actions";
 
-import { apiUrl, formatMoney, parseMe, parseReport, personLabel, refusalMessage } from "@/lib/api";
+import {
+  apiUrl,
+  formatDate,
+  formatMoney,
+  parseMe,
+  parseReport,
+  personLabel,
+  refusalMessage,
+} from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
 export const dynamic = "force-dynamic";
@@ -24,19 +33,22 @@ export default async function ReportPage({
   ]);
   if (!read.ok) {
     return (
-      <main>
+      <>
         <h1>Expense report</h1>
-        <p role="alert">{refusalMessage(read.status)}</p>
-        <p>
+        <p className="notice" role="alert">
+          {refusalMessage(read.status)}
+        </p>
+        <p className="onwards">
           <Link href="/reports">Back to the reports</Link>
         </p>
-      </main>
+      </>
     );
   }
 
   const report = parseReport(await read.json());
   const me = mine.ok ? parseMe(await mine.json()) : null;
   const isTheirs = me?.subject === report.employeeId;
+  const decided = report.status === "approved" || report.status === "rejected";
   // A draft is the employee's to submit; a submitted report is somebody else's to decide. The API decides again.
   const maySubmit =
     isTheirs && report.status === "draft" && (me?.scopes.includes("write:expenses") ?? false);
@@ -46,48 +58,76 @@ export default async function ReportPage({
     (me?.scopes.includes("approve:expenses") ?? false);
 
   return (
-    <main>
+    <>
+      <span className="crumb">
+        <Link href="/reports">Expense reports</Link>
+      </span>
       <h1>{report.title}</h1>
-      {error ? <p role="alert">{refusalMessage(Number(error))}</p> : null}
-      <dl>
-        <dt>Amount</dt>
-        <dd>{formatMoney(report.amount, report.currency)}</dd>
-        <dt>Status</dt>
-        <dd>{report.status}</dd>
+      <p className="docket-amount">{formatMoney(report.amount, report.currency)}</p>
+
+      {decided ? (
+        <p className="decision">
+          <span className={`stamp stamp-${report.status}`}>{report.status}</span>
+        </p>
+      ) : null}
+
+      {error ? (
+        <p className="notice" role="alert">
+          {refusalMessage(Number(error))}
+        </p>
+      ) : null}
+
+      <dl className="facts">
+        {decided ? null : (
+          <>
+            <dt>Status</dt>
+            <dd className={`status-${report.status}`}>{report.status}</dd>
+          </>
+        )}
         <dt>Employee</dt>
-        <dd>{isTheirs ? "you" : personLabel(report.employeeId, report.employeeName)}</dd>
+        <dd className={isTheirs || report.employeeName ? undefined : "machine"}>
+          {isTheirs ? "you" : personLabel(report.employeeId, report.employeeName)}
+        </dd>
         <dt>Filed</dt>
-        <dd>{report.filedAt}</dd>
+        <dd>{formatDate(report.filedAt)}</dd>
         {report.decidedById ? (
           <>
             <dt>Decided by</dt>
-            <dd>
+            <dd className={report.decidedByName ? undefined : "machine"}>
               {report.decidedById === me?.subject
                 ? "you"
                 : personLabel(report.decidedById, report.decidedByName)}
             </dd>
           </>
         ) : null}
+        <dt>Report</dt>
+        <dd className="machine">{report.id}</dd>
       </dl>
 
       {maySubmit ? (
-        <form action={submitReport}>
+        <form className="actions" action={submitReport}>
           <input type="hidden" name="id" value={report.id} />
-          <button type="submit">Submit it</button>
+          <button className="button" type="submit">
+            Submit it
+          </button>
         </form>
       ) : null}
 
       {mayDecide ? (
-        <>
+        <div className="actions">
           <form action={approveReport}>
             <input type="hidden" name="id" value={report.id} />
-            <button type="submit">Approve</button>
+            <button className="button" type="submit">
+              Approve
+            </button>
           </form>
           <form action={rejectReport}>
             <input type="hidden" name="id" value={report.id} />
-            <button type="submit">Reject</button>
+            <button className="button button-against" type="submit">
+              Reject
+            </button>
           </form>
-        </>
+        </div>
       ) : null}
 
       {!maySubmit && !mayDecide ? (
@@ -99,10 +139,6 @@ export default async function ReportPage({
               : "Nothing left to do."}
         </p>
       ) : null}
-
-      <p>
-        <Link href="/reports">Back to the reports</Link>
-      </p>
-    </main>
+    </>
   );
 }

@@ -111,6 +111,31 @@ export function personLabel(id: string, name: string | null): string {
   return name ?? id;
 }
 
+/** What each of the API's scopes permits, in the words its permissions carry (AcmeBlueprint::PERMISSIONS). */
+export const PERMITS: Record<string, string> = {
+  "read:expenses": "Read the expense reports you may see.",
+  "write:expenses": "Create and edit your own expense reports.",
+  "approve:expenses": "Approve or reject expense reports.",
+  "export:expenses": "Export approved expense reports to accounting.",
+  openid: "Prove who you are: this one is Clavia's, not the API's.",
+  profile: "Release your name to this application.",
+  email: "Release your address to this application.",
+  offline_access: "Keep you signed in while you are away.",
+};
+
+/** A date a person reads, from the API's instant. In UTC, so the server and the page never disagree. */
+export function formatDate(instant: string): string {
+  const when = new Date(instant);
+  if (Number.isNaN(when.getTime())) return instant;
+
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(when);
+}
+
 /** The amount as a person reads it: the API's cents, in the report's own currency. */
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount / 100);

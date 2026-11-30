@@ -2,4 +2,6 @@
 import { clavia } from "@/lib/clavia";
 
 export const proxy = clavia.proxy({ public: [/^\/$/] });
-export const config = { matcher: ["/((?!_next/|favicon.ico).*)"] };
+// The fonts are public files the sign-in page itself needs: sending them to sign in would strip the
+// typeface from the one page a visitor without a session sees.
+export const config = { matcher: ["/((?!_next/|fonts/|favicon.ico).*)"] };

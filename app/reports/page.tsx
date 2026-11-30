@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import { fileReport } from "./actions";
 
 import { apiUrl, formatMoney, parseMe, parseReports, personLabel, refusalMessage } from "@/lib/api";
@@ -26,73 +27,104 @@ export default async function ReportsPage({
   const seesEverybody = me?.scopes.includes("approve:expenses") ?? false;
 
   return (
-    <main>
+    <>
       <h1>Expense reports</h1>
-      <p>
-        {seesEverybody
-          ? "Your token carries approve:expenses, so this is everybody's queue."
-          : "Your token carries read:expenses, so these are your own."}
+      <p className="lede">
+        {seesEverybody ? (
+          <>
+            Your token carries <span className="machine">approve:expenses</span>, so this is
+            everybody&rsquo;s queue.
+          </>
+        ) : (
+          <>
+            Your token carries <span className="machine">read:expenses</span>, so these are your
+            own.
+          </>
+        )}
       </p>
-      {error ? <p role="alert">{refusalMessage(Number(error))}</p> : null}
+      {error ? (
+        <p className="notice" role="alert">
+          {refusalMessage(Number(error))}
+        </p>
+      ) : null}
 
       {listed.ok ? (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Report</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Status</th>
-              {seesEverybody ? <th scope="col">Employee</th> : null}
-            </tr>
-          </thead>
-          <tbody>
-            {reports.map((report) => (
-              <tr key={report.id}>
-                <td>
-                  <Link href={`/reports/${report.id}`}>{report.title}</Link>
-                </td>
-                <td>{formatMoney(report.amount, report.currency)}</td>
-                <td>{report.status}</td>
-                {seesEverybody ? (
-                  <td>{personLabel(report.employeeId, report.employeeName)}</td>
-                ) : null}
-              </tr>
-            ))}
-            {reports.length === 0 ? (
+        <div className="ledger-scroll">
+          <table className="ledger">
+            <colgroup>
+              <col className="col-report" />
+              <col className="col-amount" />
+              <col className="col-status" />
+              {seesEverybody ? <col /> : null}
+            </colgroup>
+            <thead>
               <tr>
-                <td colSpan={seesEverybody ? 4 : 3}>Nothing yet.</td>
+                <th scope="col">Report</th>
+                <th scope="col" className="amount">
+                  Amount
+                </th>
+                <th scope="col">Status</th>
+                {seesEverybody ? <th scope="col">Employee</th> : null}
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {reports.map((report) => (
+                <tr key={report.id}>
+                  <td>
+                    <Link href={`/reports/${report.id}`}>{report.title}</Link>
+                  </td>
+                  <td className="amount">{formatMoney(report.amount, report.currency)}</td>
+                  <td className={`status-${report.status}`}>{report.status}</td>
+                  {seesEverybody ? (
+                    <td className={report.employeeName ? "who" : "who machine"}>
+                      {personLabel(report.employeeId, report.employeeName)}
+                    </td>
+                  ) : null}
+                </tr>
+              ))}
+              {reports.length === 0 ? (
+                <tr>
+                  <td className="nothing" colSpan={seesEverybody ? 4 : 3}>
+                    Nothing yet.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <p role="alert">{refusalMessage(listed.status)}</p>
+        <p className="notice" role="alert">
+          {refusalMessage(listed.status)}
+        </p>
       )}
 
       {mayFile ? (
         <>
           <h2>File a report</h2>
           <form action={fileReport}>
-            <p>
-              <label htmlFor="title">What it was for</label>
-              <br />
+            <label className="field" htmlFor="title">
+              <span>What it was for</span>
               <input id="title" name="title" maxLength={120} required />
-            </p>
-            <p>
-              <label htmlFor="amount">Amount in euros</label>
-              <br />
+            </label>
+            <label className="field field-short" htmlFor="amount">
+              <span>Amount in euros</span>
               <input id="amount" name="amount" type="number" min="0.01" step="0.01" required />
-            </p>
-            <button type="submit">File it</button>
+            </label>
+            <button className="button" type="submit">
+              File it
+            </button>
           </form>
         </>
       ) : (
-        <p>Your token does not carry write:expenses, so there is no form.</p>
+        <p>
+          Your token does not carry <span className="machine">write:expenses</span>, so there is no
+          form.
+        </p>
       )}
 
-      <p>
+      <p className="onwards">
         <Link href="/me">Your account</Link>
       </p>
-    </main>
+    </>
   );
 }

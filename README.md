@@ -14,7 +14,9 @@ token.
 | `lib/clavia.ts`              | The one `createClavia`: Redis sessions, sign-in attempts and back-channel replay cache |
 | `app/auth/[action]/route.ts` | Sign-in, callback, sign-out, back-channel logout, all the SDK's                        |
 | `proxy.ts`                   | Sends a browser without a session to sign in (a shortcut; pages still ask)             |
-| `app/page.tsx`               | Public landing page                                                                    |
+| `app/page.tsx`               | Public landing page: the cast to sign in as, and what each of them may do              |
+| `app/layout.tsx`             | The masthead, and `app/masthead.tsx` the pass rail: what the token says, on every page |
+| `app/globals.css`            | The whole look, one stylesheet, no framework ([docs/design.md](docs/design.md))        |
 | `app/me/page.tsx`            | Protected: who the API says is calling, then a sign-out form                           |
 | `app/reports/page.tsx`       | The reports the API lets this person see, and the form that files one                  |
 | `app/reports/[id]/page.tsx`  | One report, with submit, approve and reject — offered by the token's scopes            |
@@ -31,6 +33,10 @@ token.
    dashboard keeps 3000).
 
 `npm run check` runs Prettier, ESLint, the type check and the tests; CI also builds.
+
+The look is described in [docs/design.md](docs/design.md). Both typefaces live in `public/fonts`, so neither the
+build nor the container reaches the network for them, and `proxy.ts` leaves `/fonts` public: the one page a visitor
+without a session sees needs them.
 
 ## Licence
 
