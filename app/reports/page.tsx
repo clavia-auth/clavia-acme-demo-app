@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { fileReport } from "./actions";
 
-import { apiUrl, formatMoney, parseMe, parseReports, refusalMessage } from "@/lib/api";
+import { apiUrl, formatMoney, parseMe, parseReports, personLabel, refusalMessage } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +53,9 @@ export default async function ReportsPage({
                 </td>
                 <td>{formatMoney(report.amount, report.currency)}</td>
                 <td>{report.status}</td>
-                {seesEverybody ? <td>{report.employee}</td> : null}
+                {seesEverybody ? (
+                  <td>{personLabel(report.employeeId, report.employeeName)}</td>
+                ) : null}
               </tr>
             ))}
             {reports.length === 0 ? (

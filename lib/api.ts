@@ -36,7 +36,10 @@ export type ReportStatus = "draft" | "submitted" | "approved" | "rejected";
 /** One expense report, as `GET /v1/reports/{id}` answers it, with the API's snake_case read into camelCase. */
 export interface Report {
   id: string;
-  employee: string;
+  /** The employee's `sub`: what the API decides on, and what the page compares with the caller's. */
+  employeeId: string;
+  /** Their name at Clavia, for showing only; null when the API could not get it. */
+  employeeName: string | null;
   title: string;
   /** In the currency's minor unit (cents): the API deals in whole numbers only. */
   amount: number;
@@ -44,7 +47,8 @@ export interface Report {
   status: ReportStatus;
   filedAt: string;
   updatedAt: string;
-  decidedBy: string | null;
+  decidedById: string | null;
+  decidedByName: string | null;
   decidedAt: string | null;
 }
 
@@ -78,14 +82,16 @@ export function parseReport(body: unknown): Report {
 
   return {
     id: text(from, "id"),
-    employee: text(from, "employee"),
+    employeeId: text(from, "employee_id"),
+    employeeName: textOrNull(from, "employee_name"),
     title: text(from, "title"),
     amount: from.amount,
     currency: text(from, "currency"),
     status: status as ReportStatus,
     filedAt: text(from, "filed_at"),
     updatedAt: text(from, "updated_at"),
-    decidedBy: textOrNull(from, "decided_by"),
+    decidedById: textOrNull(from, "decided_by_id"),
+    decidedByName: textOrNull(from, "decided_by_name"),
     decidedAt: textOrNull(from, "decided_at"),
   };
 }
@@ -98,6 +104,11 @@ export function parseReports(body: unknown): Report[] {
   if (!Array.isArray(items)) throw new Error("The API's answer has no items.");
 
   return items.map(parseReport);
+}
+
+/** Who somebody is, as a person reads it: their name, or their id when the API could not give one. */
+export function personLabel(id: string, name: string | null): string {
+  return name ?? id;
 }
 
 /** The amount as a person reads it: the API's cents, in the report's own currency. */

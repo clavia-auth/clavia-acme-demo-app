@@ -20,7 +20,7 @@ without a session sees.
 | 7   | Alice files a report at `/reports`          | A draft, hers; the form is there because her token carries `write:expenses`                 |
 | 8   | Alice opens the report and submits it       | `draft` becomes `submitted`; she has no approve button, and the API would refuse her anyway |
 | 9   | Bob (a manager) opens `/reports`            | He sees everybody's, because his token carries `approve:expenses`                           |
-| 10  | Bob approves Alice's report                 | `approved`, with `decided_by` naming him                                                    |
+| 10  | Bob approves Alice's report                 | `approved`, with `decided_by_name` naming him (beside `decided_by_id`)                      |
 | 11  | Bob files one of his own and submits it     | No approve button on his own: nobody decides their own, and the API answers 403 if asked    |
 | 12  | Carol (finance) opens one of Alice's drafts | Nothing to do until it is submitted                                                         |
 

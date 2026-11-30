@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { approveReport, rejectReport, submitReport } from "../actions";
 
-import { apiUrl, formatMoney, parseMe, parseReport, refusalMessage } from "@/lib/api";
+import { apiUrl, formatMoney, parseMe, parseReport, personLabel, refusalMessage } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function ReportPage({
 
   const report = parseReport(await read.json());
   const me = mine.ok ? parseMe(await mine.json()) : null;
-  const isTheirs = me?.subject === report.employee;
+  const isTheirs = me?.subject === report.employeeId;
   // A draft is the employee's to submit; a submitted report is somebody else's to decide. The API decides again.
   const maySubmit =
     isTheirs && report.status === "draft" && (me?.scopes.includes("write:expenses") ?? false);
@@ -55,13 +55,17 @@ export default async function ReportPage({
         <dt>Status</dt>
         <dd>{report.status}</dd>
         <dt>Employee</dt>
-        <dd>{isTheirs ? "you" : report.employee}</dd>
+        <dd>{isTheirs ? "you" : personLabel(report.employeeId, report.employeeName)}</dd>
         <dt>Filed</dt>
         <dd>{report.filedAt}</dd>
-        {report.decidedBy ? (
+        {report.decidedById ? (
           <>
             <dt>Decided by</dt>
-            <dd>{report.decidedBy}</dd>
+            <dd>
+              {report.decidedById === me?.subject
+                ? "you"
+                : personLabel(report.decidedById, report.decidedByName)}
+            </dd>
           </>
         ) : null}
       </dl>
