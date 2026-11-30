@@ -5,9 +5,11 @@ refuses plain http issuers outside development.
 
 | Name               | Serves                                                                          |
 | ------------------ | ------------------------------------------------------------------------------- |
-| `app.acme.test`    | This application (Caddy in front of `next dev` on port 3000)                    |
+| `app.acme.test`    | This application (Caddy in front of `next dev` on port 3100)                    |
 | `api.acme.test`    | The Acme Expenses API (Caddy and PHP-FPM, in the API repository's compose file) |
 | `auth.clavia.test` | Clavia itself, from your Clavia checkout                                        |
+
+The dev server listens on **3100**, not Next's default 3000, which the Clavia dashboard keeps (Clavia's Caddy forwards `/dashboard` there), so both run side by side. The API repository's Caddy forwards `app.acme.test` to `host.docker.internal:3100` (`ACME_APP_UPSTREAM`).
 
 `.test` is reserved by RFC 6761. Never `.local` (macOS resolves it through Bonjour, seconds per lookup).
 

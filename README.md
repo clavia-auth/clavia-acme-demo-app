@@ -22,7 +22,8 @@ token.
 1. Set up Clavia, the API and its Clavia configuration first (the API repository's README: `acme:provision` creates the
    API, roles and both clients in Clavia and writes this application's client id and secret to `var/credentials.env`).
 2. Local https on `app.acme.test`: [docs/local-https.md](docs/local-https.md).
-3. `npm install`, `cp .env.example .env.local`, fill it in, `npm run dev`.
+3. `nvm use` (Node 22, see `.nvmrc`), `npm install`, `cp .env.example .env.local`, fill it in, `npm run dev` (port 3100: the Clavia
+   dashboard keeps 3000).
 
 `npm run check` runs Prettier, ESLint, the type check and the tests; CI also builds.
 
