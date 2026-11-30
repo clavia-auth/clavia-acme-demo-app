@@ -9,18 +9,19 @@ token.
 
 ## What is here
 
-| File                         | Role                                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `lib/clavia.ts`              | The one `createClavia`: Redis sessions, sign-in attempts and back-channel replay cache |
-| `app/auth/[action]/route.ts` | Sign-in, callback, sign-out, back-channel logout, all the SDK's                        |
-| `proxy.ts`                   | Sends a browser without a session to sign in (a shortcut; pages still ask)             |
-| `app/page.tsx`               | Public landing page: the cast to sign in as, and what each of them may do              |
-| `app/layout.tsx`             | The masthead, and `app/masthead.tsx` the pass rail: what the token says, on every page |
-| `app/globals.css`            | The whole look, one stylesheet, no framework ([docs/design.md](docs/design.md))        |
-| `app/me/page.tsx`            | Protected: who the API says is calling, then a sign-out form                           |
-| `app/reports/page.tsx`       | The reports the API lets this person see, and the form that files one                  |
-| `app/reports/[id]/page.tsx`  | One report, with submit, approve and reject — offered by the token's scopes            |
-| `app/reports/actions.ts`     | The calls those forms make, each with the session's access token, on the server        |
+| File                         | Role                                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `lib/clavia.ts`              | The one `createClavia`: Redis sessions, sign-in attempts and back-channel replay cache          |
+| `app/auth/[action]/route.ts` | Sign-in, callback, sign-out, back-channel logout, all the SDK's                                 |
+| `proxy.ts`                   | Sends a browser without a session to sign in (a shortcut; pages still ask)                      |
+| `app/page.tsx`               | Public landing page: the cast to sign in as, and what each of them may do                       |
+| `app/layout.tsx`             | The shell: `app/masthead.tsx` (navigation, theme switch, sign-out) over every page              |
+| `app/theme.css`              | The theme: every colour and the radius, one hue to retint it ([docs/design.md](docs/design.md)) |
+| `components/ui/`             | shadcn/ui components (`npx shadcn@latest add <name>` adds more)                                 |
+| `app/me/page.tsx`            | Protected: who the API says is calling, then a sign-out form                                    |
+| `app/reports/page.tsx`       | The reports the API lets this person see, and the form that files one                           |
+| `app/reports/[id]/page.tsx`  | One report, with submit, approve and reject — offered by the token's scopes                     |
+| `app/reports/actions.ts`     | The calls those forms make, each with the session's access token, on the server                 |
 
 ## Run it
 
@@ -34,9 +35,8 @@ token.
 
 `npm run check` runs Prettier, ESLint, the type check and the tests; CI also builds.
 
-The look is described in [docs/design.md](docs/design.md). Both typefaces live in `public/fonts`, so neither the
-build nor the container reaches the network for them, and `proxy.ts` leaves `/fonts` public: the one page a visitor
-without a session sees needs them.
+The UI is Tailwind CSS v4 and shadcn/ui; how to change the theme is in [docs/design.md](docs/design.md). The Geist
+typefaces come from the `geist` package, so neither the build nor the container reaches the network for them.
 
 ## Licence
 

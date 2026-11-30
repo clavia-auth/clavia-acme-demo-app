@@ -1,562 +1,83 @@
 /*
- * One stylesheet for the whole demo. The concept and the tokens are in docs/design.md: a green-bar ledger for the
- * queue, a stamped docket for one report, and the token's own facts where a letterhead goes.
+ * Tailwind CSS v4 and shadcn/ui. The colours and the radius are in ./theme.css, the one file to edit for another
+ * look; this one only wires them in. docs/design.md says how.
  */
 
-@font-face {
-  font-family: "Archivo";
-  src: url("/fonts/archivo-latin.woff2") format("woff2-variations");
-  font-weight: 400 700;
-  font-display: swap;
-}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./theme.css";
 
-@font-face {
-  font-family: "Spline Sans Mono";
-  src: url("/fonts/spline-sans-mono-latin.woff2") format("woff2-variations");
-  font-weight: 400 600;
-  font-display: swap;
-}
-
-:root {
-  --paper: #fafbf8;
-  --bar: #e7eee2;
-  --ink: #1b2a2b;
-  --ink-soft: #5f7272;
-  --rule: #cad5cc;
-  --stamp: #8c2b20;
-  --go: #1c6b46;
-
-  --page: 56rem;
-  --prose: 34rem;
-
-  --sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  color-scheme: light dark;
-}
-
-/* Dark twice over: by the system's setting unless the reader chose light, and whenever the reader chose dark. The
-   choice is `data-theme` on <html>, set by the server from the cookie the theme switch writes. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #141c1c;
-    --bar: #1e2b29;
-    --ink: #e7eee9;
-    --ink-soft: #9aaba6;
-    --rule: #30403d;
-    --stamp: #e08a7b;
-    --go: #6cc295;
+/*
+ * `dark:` matches when the reader chose Dark, and when they chose System on a system that is dark. Both come from
+ * the server (the theme switch's cookie sets `.dark` or `.light` on <html>), so it needs no script.
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
   }
 }
 
-:root[data-theme="dark"] {
-  --paper: #141c1c;
-  --bar: #1e2b29;
-  --ink: #e7eee9;
-  --ink-soft: #9aaba6;
-  --rule: #30403d;
-  --stamp: #e08a7b;
-  --go: #6cc295;
-
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  font-synthesis-weight: none;
-}
-
-a {
-  color: inherit;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-a:hover {
-  text-decoration-color: currentColor;
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* ─── The masthead ───────────────────────────────────────────────────────────────────────────── */
-
-.masthead {
-  border-bottom: 1px solid var(--rule);
-}
-
-.masthead-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 1.1rem 1.25rem;
-}
-
-.masthead-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  font-size: 0.9375rem;
-}
-
-/* The person's own name is the way to their account, as it is in any tool. */
-.masthead-who {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.masthead-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1.25rem;
-}
-
-/* Quiet on purpose: the boldness is the stamp's. The chosen one is ink and underlined; the others are soft. */
-.theme-switch {
-  display: flex;
-  font-size: 0.8125rem;
-}
-
-.theme-choice {
-  padding: 0.25rem 0.45rem;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-
-.theme-choice:hover {
-  color: var(--ink);
-}
-
-.theme-choice[aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration-color: currentColor;
-}
-
-.wordmark {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  text-decoration: none;
-}
-
-/* ─── The page ───────────────────────────────────────────────────────────────────────────────── */
-
-.page {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 2.25rem 1.25rem 4rem;
-}
-
-h1 {
-  font-size: 1.9rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5rem;
-}
-
-h2 {
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 2.5rem 0 0.75rem;
-}
-
-p {
-  max-width: var(--prose);
-  margin: 0 0 1rem;
-}
-
-.lede {
-  color: var(--ink-soft);
-  margin-bottom: 2rem;
-}
-
-.crumb {
-  display: block;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-  margin-bottom: 0.75rem;
-}
-
-/* ─── The ledger ─────────────────────────────────────────────────────────────────────────────── */
-
-.ledger-scroll {
-  /* The cells' own padding would indent the first column; this puts the ledger's text on the page's left edge
-     and lets the stripes bleed past it. */
-  margin: 0 -0.9rem;
-  overflow-x: auto;
-}
-
-.ledger {
-  width: 100%;
-  min-width: 30rem;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.ledger th,
-.ledger td {
-  text-align: left;
-  padding: 0.7rem 0.9rem;
-}
-
-.ledger col.col-report {
-  width: 36%;
-}
-
-.ledger col.col-amount {
-  width: 13%;
-}
-
-.ledger col.col-status {
-  width: 13%;
-}
-
-.ledger thead th {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.4rem;
-}
-
-.ledger tbody tr {
-  position: relative;
-}
-
-.ledger tbody tr:nth-child(odd) {
-  background: var(--bar);
-}
-
-/* The title is the link, and its hit area is the row. */
-.ledger tbody a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.ledger tbody tr:hover {
-  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
-}
-
-.ledger tbody tr:last-child td {
-  border-bottom: 1px solid var(--rule);
-}
-
-.ledger .amount {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ledger .nothing {
-  color: var(--ink-soft);
-}
-
-.status-approved {
-  color: var(--go);
-  font-weight: 500;
-}
-
-.status-rejected {
-  color: var(--stamp);
-  font-weight: 500;
-}
-
-.status-submitted {
-  font-weight: 500;
-}
-
-.status-draft {
-  color: var(--ink-soft);
-}
-
-/* ─── One report: the docket ─────────────────────────────────────────────────────────────────── */
-
-.docket-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-bottom: 1.75rem;
-}
-
-.docket-head h1 {
-  margin-bottom: 0.3rem;
-}
-
-.docket-amount {
-  margin: 0;
-  font-size: 2.4rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
-}
-
-/* The right-hand side of a docket is what became of it: the buttons while it is open, the stamp once
-   somebody has decided. */
-.docket-decision {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  padding-top: 0.6rem;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 8.5rem 1fr;
-  gap: 0.55rem 1.5rem;
-  margin: 0 0 2rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  font-size: 0.9375rem;
-}
-
-.facts dt {
-  color: var(--ink-soft);
-}
-
-.facts dd {
-  margin: 0;
-}
-
-.machine {
-  font-family: var(--mono);
-  font-size: 0.875em;
-}
-
-/* The one bold thing on the page, and only once somebody has decided. */
-.stamp {
-  display: inline-block;
-  padding: 0.4rem 1rem;
-  border: 2px solid currentColor;
-  border-radius: 2px;
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: rotate(-2deg);
-}
-
-.stamp-approved {
-  color: var(--go);
-}
-
-.stamp-rejected {
-  color: var(--stamp);
-}
-
-/* ─── Forms, actions, refusals ───────────────────────────────────────────────────────────────── */
-
-.field {
-  display: block;
-  max-width: var(--prose);
-  margin-bottom: 1rem;
-}
-
-.field-short input {
-  max-width: 9rem;
-}
-
-.field > span {
-  display: block;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-  margin-bottom: 0.25rem;
-}
-
-input {
-  width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  background: var(--paper);
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-}
-
-input:focus-visible {
-  border-color: var(--ink);
-}
-
-.button {
-  display: inline-block;
-  text-decoration: none;
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--ink);
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--paper);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.button-quiet {
-  background: transparent;
-  color: var(--ink);
-}
-
-.button-against {
-  background: transparent;
-  color: var(--stamp);
-  border-color: var(--stamp);
-}
-
-.notice {
-  max-width: var(--prose);
-  margin: 0 0 1.5rem;
-  padding: 0.65rem 1rem;
-  border-left: 3px solid var(--stamp);
-  border-radius: 0 3px 3px 0;
-  background: color-mix(in srgb, var(--stamp) 8%, var(--paper));
-}
-
-/* The same shape for what went right, so a person reads one place for the outcome either way. */
-.notice-done {
-  border-left-color: var(--go);
-  background: color-mix(in srgb, var(--go) 8%, var(--paper));
-}
-
-.hint {
-  display: block;
-  margin: 0.35rem 0 1.25rem;
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-button[disabled] {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.onwards {
-  margin-top: 2.5rem;
-  font-size: 0.9375rem;
-}
-
-/* ─── The cast: the demo's front door ────────────────────────────────────────────────────────── */
-
-.cast {
-  max-width: var(--page);
-  margin: 0 0 2rem;
-  padding: 0;
-  list-style: none;
-}
-
-.cast li {
-  display: grid;
-  grid-template-columns: 11rem 9rem 1fr;
-  gap: 0.25rem 1.25rem;
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--rule);
-}
-
-.cast li:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.cast-name {
-  font-weight: 600;
-}
-
-.cast-role {
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-}
-
-.cast-can {
-  font-size: 0.9375rem;
-}
-
-/* The same ruled list with two columns: a scope and what it permits. */
-.cast-pairs li {
-  grid-template-columns: 13rem 1fr;
-}
-
-.ledger .who {
-  color: var(--ink-soft);
-}
-
-/* A name reads as a name; an id, where the API could give no name, reads as machine text. */
-.ledger .who.machine {
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-@media (max-width: 42rem) {
-  h1 {
-    font-size: 1.6rem;
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-
-  .docket-amount {
-    font-size: 1.9rem;
+  html {
+    @apply font-sans antialiased;
   }
-
-  .facts {
-    grid-template-columns: 1fr;
-    gap: 0.1rem;
-  }
-
-  .facts dd {
-    margin-bottom: 0.6rem;
-  }
-
-  .cast li,
-  .cast-pairs li {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  body {
+    @apply bg-background text-foreground;
   }
 }

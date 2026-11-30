@@ -1,86 +1,51 @@
 # The look of the demo
 
-Acme Expenses is an internal expense-claim tool whose real job is to make an authorization decision
-legible: who the token says you are, what it carries, which reports you may touch, and why you were
-refused. The design serves that, and is kept in `app/globals.css` — one stylesheet, no framework.
+Acme Expenses is an internal expense-claim tool whose real job is to make an authorization decision legible: who
+the token says you are, what it carries, which reports you may touch, and why you were refused. The UI stays out of
+the way of that: [shadcn/ui](https://ui.shadcn.com) components on [Tailwind CSS v4](https://tailwindcss.com), a
+slate palette with a blue tint, Geist and Geist Mono.
 
-## Concept: the green-bar ledger and the stamped docket
+## Where things are
 
-Expense claims have their own vernacular: continuous-feed green-bar printouts, rubber stamps, a
-decision signed by somebody who is not you. The pages borrow that structure rather than its
-nostalgia — ruled alternating rows for the queue, a stamp on a report once it has been decided — and
-put the thing this demo is about where a letterhead goes: the **pass rail** under the masthead states,
-in live data from `GET /v1/me`, who the token says you are, what it carries and how strongly you
-signed in. Authorization is not a debug drawer here; it is the letterhead.
+| File               | What                                                                              |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `app/theme.css`    | **The theme**: every colour token, light and dark, and the radius. Edit this one. |
+| `app/globals.css`  | The wiring: Tailwind, the `dark:` variant, the tokens mapped to utilities         |
+| `components.json`  | shadcn/ui's configuration (style `radix-nova`, Lucide icons)                      |
+| `components/ui/`   | shadcn/ui components, as the CLI wrote them                                       |
+| `components/*.tsx` | The app's own: page header, status badge, the stamp, the outcome of an action     |
 
-## Colour
+## Changing the theme
 
-| Token        | Value     | Role                                                        |
-| ------------ | --------- | ----------------------------------------------------------- |
-| `--paper`    | `#FAFBF8` | the ground: near-white with a whisper of green, never cream |
-| `--bar`      | `#EEF2EB` | the ledger's alternating stripe, and the rail's ground      |
-| `--ink`      | `#1B2A2B` | text: a deep blue-green ink, not a tinted black             |
-| `--ink-soft` | `#5F7272` | labels and secondary prose                                  |
-| `--rule`     | `#CAD5CC` | every hairline                                              |
-| `--stamp`    | `#8C2B20` | one signal: a rejection, and a refusal                      |
-| `--go`       | `#1C6B46` | the other: an approval                                      |
+Everything is in `app/theme.css`:
 
-A status has no colour of its own until somebody has decided: `draft` and `submitted` are ink.
-Dark mode remaps the same seven tokens; the concept does not change.
+- **`--hue`** tints the whole app — the primary colour, the focus ring, and a trace of it in every grey and border.
+  `250` is the default blue; `270` indigo, `220` sky, `195` cyan, `160` teal, `300` violet.
+- **`--radius`** rounds every corner: `0` square, `0.375rem` tight, `0.625rem` the default, `1rem` soft.
+- **Any token** can be set outright. They are shadcn/ui's standard names, so a theme exported from
+  [tweakcn](https://tweakcn.com) or the [shadcn/ui themes](https://ui.shadcn.com/themes) page replaces the `:root`
+  block and its `@variant dark` block as it comes. `--success` is this app's own (an approval); keep it.
 
-The masthead's **theme switch** (System, Light, Dark) is a plain form posting to `/theme`, which keeps
-the choice in the `acme_theme` cookie for a year and sends the reader back to the page they were on.
-The layout sets `data-theme` on `<html>` from that cookie, so the server renders the chosen theme at
-once, with no script and no flash; "System" removes the cookie and `prefers-color-scheme` decides.
+Colours are OKLCH, so lightness is perceptual: changing `--hue` keeps every contrast as it was.
 
-## Type
+## Light, dark and system
 
-- **Archivo** (self-hosted variable, 400–700) for everything a person reads. A squarish grotesque
-  with a form-like bearing, set tight at display sizes.
-- **Spline Sans Mono** (self-hosted variable, 400–600) only where the content _is_ machine text: a
-  subject, a scope string, a report id. Never for a label.
-- Amounts are Archivo with tabular numerals, right-aligned — money is read by people, not machines.
+The masthead's theme switch (System, Light, Dark) is a plain form posting to `/theme`, which keeps the choice in the
+`acme_theme` cookie for a year and sends the reader back to the page they were on. The layout puts `.light` or
+`.dark` on `<html>` from that cookie; System puts neither, and `prefers-color-scheme` decides. The `dark:` variant
+and the dark tokens follow both, so the server renders the chosen theme at once — no script, no flash.
 
-Both are in `public/fonts`, so neither the build nor the container reaches the network for them.
+## Adding a component
 
-## Layout
-
-Left-aligned, one column: 56rem for the ledger, 34rem for a form, prose under 68 characters.
-
-```
- Acme Expenses  Reports              Light Dark  Alice Martin  Sign out
-
- Expense reports                                                  page title
- Your token carries read:expenses, so these are your own.         one line, plain prose
-
-  Report                            Amount   Status
- ──────────────────────────────────────────────────────
-  Taxi to the client                €42.00   draft               rows alternate --bar
-  Hotel, two nights                €310.00   submitted
-  Conference ticket                €560.00   approved
- ──────────────────────────────────────────────────────
-```
-
-A report is a docket: title and amount on the left, and on the right what can become of it — the
-buttons while it is open, the stamp once somebody has decided — then the facts in a ruled box.
-
-## What the pages say
-
-The demo is about a decision, so every page closes the loop on one:
-
-- an action answers in words that carry the consequence — "Submitted. Nobody decides their own report, so it
-  is somebody else's now" — in the same place a refusal appears;
-- a refusal names the rule that was in the way. A `403` on a decision is not "not yours to do" but "a scope lets
-  you ask for a decision; the relationships make it", because that is what the API checked;
-- a report with nothing to do on it says what it is waiting for, and on whom;
-- an empty ledger invites: "No reports yet. File the first one below.";
-- the form teaches the model's own rule where it is useful: above €500, only finance decides.
+`npx shadcn@latest add <name>` writes it to `components/ui/` and its dependencies to `package.json`. A component
+that needs new tokens (the sidebar's, the charts') already has them in `app/theme.css`.
 
 ## Principles
 
-1. The chrome navigates and nothing else; what the token carries is a page of its own.
-2. Spend the boldness in one place: the stamp. Everything else is ink, hairlines and ruled rows.
-3. Structure encodes content. Rows alternate because this is a ledger; the stamp exists only when a
-   decision does. No numbered markers (nothing here is a sequence), no eyebrow labels, no cards.
+1. The pages are server-rendered and their forms work without JavaScript; a component that needs a script to be
+   usable at all (a dropdown menu, a dialog) is a last resort.
+2. Spend the boldness in one place: the **stamp** (`components/stamp.tsx`) a report gets once somebody has decided
+   it — double-ruled, uppercase, a little askew, green for approved, red for rejected. Until then a status is a quiet
+   badge, and the primary blue is for what to do next.
+3. Machine text (a scope, a subject, an id) is set in Geist Mono; everything a person reads is Geist.
 4. A refusal is a direction, in the interface's voice, where the action was.
-5. A button says what happens and keeps its word: "Approve" leaves the report `approved`.

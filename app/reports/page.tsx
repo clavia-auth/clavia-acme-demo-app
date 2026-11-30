@@ -1,19 +1,32 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
 
 import ActionButton from "../action-button";
 import { fileReport } from "./actions";
 
+import { Outcome, Refusal } from "@/components/outcome";
+import { Code, PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
-  type Attempt,
-  DONE,
-  apiUrl,
-  formatMoney,
-  parseMe,
-  parseReports,
-  personLabel,
-  refusalMessage,
-} from "@/lib/api";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { apiUrl, formatMoney, parseMe, parseReports, personLabel, refusalMessage } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -38,107 +51,140 @@ export default async function ReportsPage({
 
   return (
     <>
-      <h1>Expense reports</h1>
-      <p className="lede">
-        {seesEverybody ? (
-          <>
-            Your token carries <span className="machine">approve:expenses</span>, so this is
-            everybody&rsquo;s queue.
-          </>
-        ) : (
-          <>
-            Your token carries <span className="machine">read:expenses</span>, so these are your
-            own.
-          </>
-        )}
-      </p>
+      <PageHeader
+        title="Expense reports"
+        description={
+          seesEverybody ? (
+            <>
+              Your token carries <Code>approve:expenses</Code>, so this is everybody&rsquo;s queue.
+            </>
+          ) : (
+            <>
+              Your token carries <Code>read:expenses</Code>, so these are your own.
+            </>
+          )
+        }
+      />
 
-      {done && DONE[done] ? (
-        <p className="notice notice-done" role="status">
-          {DONE[done]}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="notice" role="alert">
-          {refusalMessage(Number(error), on as Attempt | undefined)}
-        </p>
-      ) : null}
+      <Outcome done={done} error={error} on={on} />
 
-      {listed.ok ? (
-        <div className="ledger-scroll">
-          <table className="ledger">
-            <colgroup>
-              <col className="col-report" />
-              <col className="col-amount" />
-              <col className="col-status" />
-              {seesEverybody ? <col /> : null}
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">Report</th>
-                <th scope="col" className="amount">
-                  Amount
-                </th>
-                <th scope="col">Status</th>
-                {seesEverybody ? <th scope="col">Employee</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {reports.map((report) => (
-                <tr key={report.id}>
-                  <td>
-                    <Link href={`/reports/${report.id}`}>{report.title}</Link>
-                  </td>
-                  <td className="amount">{formatMoney(report.amount, report.currency)}</td>
-                  <td className={`status-${report.status}`}>{report.status}</td>
-                  {seesEverybody ? (
-                    <td className={report.employeeName ? "who" : "who machine"}>
-                      {personLabel(report.employeeId, report.employeeName)}
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-              {reports.length === 0 ? (
-                <tr>
-                  <td className="nothing" colSpan={seesEverybody ? 4 : 3}>
-                    {mayFile
-                      ? "No reports yet. File the first one below."
-                      : "No report here is yours to read yet."}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="notice" role="alert">
-          {refusalMessage(listed.status)}
-        </p>
-      )}
+      <div className={cn("grid gap-6", mayFile && "lg:grid-cols-[1fr_20rem] lg:items-start")}>
+        <Card className="py-0">
+          {listed.ok ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-4">Report</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  {seesEverybody ? <TableHead className="pr-4">Employee</TableHead> : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {reports.map((report) => (
+                  <TableRow key={report.id}>
+                    <TableCell className="pl-4 font-medium">
+                      <Link
+                        href={`/reports/${report.id}`}
+                        className="underline-offset-4 hover:text-primary hover:underline"
+                      >
+                        {report.title}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatMoney(report.amount, report.currency)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={report.status} />
+                    </TableCell>
+                    {seesEverybody ? (
+                      <TableCell
+                        className={cn(
+                          "pr-4 text-muted-foreground",
+                          !report.employeeName && "font-mono text-xs",
+                        )}
+                      >
+                        {personLabel(report.employeeId, report.employeeName)}
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                ))}
+                {reports.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={seesEverybody ? 4 : 3}
+                      className="h-24 text-center text-muted-foreground"
+                    >
+                      {mayFile
+                        ? "No reports yet. File the first one."
+                        : "No report here is yours to read yet."}
+                    </TableCell>
+                  </TableRow>
+                ) : null}
+              </TableBody>
+            </Table>
+          ) : (
+            <CardContent className="py-6">
+              <Refusal message={refusalMessage(listed.status)} />
+            </CardContent>
+          )}
+        </Card>
 
-      {mayFile ? (
-        <>
-          <h2>File a report</h2>
-          <form action={fileReport}>
-            <label className="field" htmlFor="title">
-              <span>What it was for</span>
-              <input id="title" name="title" maxLength={120} required />
-            </label>
-            <label className="field field-short" htmlFor="amount">
-              <span>Amount in euros</span>
-              <input id="amount" name="amount" type="number" min="0.01" step="0.01" required />
-            </label>
-            {/* The model's own rule, where it is useful: above the threshold only finance decides. */}
-            <p className="hint">
-              Up to €500 your manager decides it. Above that, only finance can.
-            </p>
-            <ActionButton busy="Filing…">File it</ActionButton>
-          </form>
-        </>
-      ) : (
-        <p>
-          Your token does not carry <span className="machine">write:expenses</span>, so there is no
-          form.
+        {mayFile ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plus className="size-4 text-primary" aria-hidden />
+                File a report
+              </CardTitle>
+              {/* The model's own rule, where it is useful: above the threshold only finance decides. */}
+              <CardDescription>
+                Up to €500 your manager decides it. Above that, only finance can.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form action={fileReport} className="grid gap-3">
+                {/* No visible labels: the placeholder says what to write, and aria-label names it. */}
+                <Input
+                  id="title"
+                  name="title"
+                  maxLength={120}
+                  required
+                  placeholder="What it was for, e.g. a taxi to the airport"
+                  aria-label="What it was for"
+                />
+                {/* One field: what it is, dimmed on the left, and a short figure in euros on the right. */}
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Label htmlFor="amount" className="font-normal text-muted-foreground">
+                      Amount
+                    </Label>
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    inputMode="decimal"
+                    required
+                    placeholder="0.00"
+                    className="ml-auto w-24 flex-none text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupText>€</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+                <ActionButton busy="Filing…">File it</ActionButton>
+              </form>
+            </CardContent>
+          </Card>
+        ) : null}
+      </div>
+
+      {mayFile ? null : (
+        <p className="mt-6 text-sm text-muted-foreground">
+          Your token does not carry <Code>write:expenses</Code>, so there is no form.
         </p>
       )}
     </>

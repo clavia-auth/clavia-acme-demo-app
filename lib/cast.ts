@@ -45,3 +45,14 @@ export const CAST: CastMember[] = [
 
 /** The password every demo account signs in with (AcmeBlueprint::DEMO_PASSWORD). */
 export const CAST_PASSWORD = "acme-demo-password";
+
+/**
+ * Where a "sign in" link goes: the SDK's sign-in route, back to the reports afterwards, and — for one person of the
+ * cast — their address as a `login_hint`, so Clavia's page opens with it filled in. A hint only: Clavia still asks
+ * for the password, and decides.
+ */
+export function signInHref(email?: string): string {
+  const base = "/auth/sign-in?return_to=/reports";
+
+  return email ? `${base}&login_hint=${encodeURIComponent(email)}` : base;
+}

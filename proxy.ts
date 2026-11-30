@@ -3,6 +3,5 @@ import { clavia } from "@/lib/clavia";
 
 // The theme switch too: a visitor without a session chooses light or dark like anybody else.
 export const proxy = clavia.proxy({ public: [/^\/$/, /^\/theme$/] });
-// The fonts are public files the sign-in page itself needs: sending them to sign in would strip the
-// typeface from the one page a visitor without a session sees.
-export const config = { matcher: ["/((?!_next/|fonts/|favicon.ico).*)"] };
+// Next's own assets (the fonts among them, self-hosted under /_next/static) are never sent to sign in.
+export const config = { matcher: ["/((?!_next/|favicon.ico).*)"] };
