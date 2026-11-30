@@ -13,6 +13,18 @@ export const clavia = createClavia({
   attempts: redisAttemptStore(redis),
   // Back-channel logout tokens, each accepted once, on the Redis every process shares.
   replayCache: redisReplayCache(redis),
+  // The page says no more than "Sign-in failed." (an issuer's words never reach a page); the server log says why.
+  signInFailed: (error) => {
+    console.error("[clavia] sign-in refused", {
+      reason: error.reason,
+      code: error.code,
+      cause: error.cause instanceof Error ? error.cause.message : null,
+    });
+    return new Response("Sign-in failed.", {
+      status: error.status,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  },
   // The one API the access token is for, and what to ask of it.
   ...(process.env.CLAVIA_AUDIENCE ? { audience: process.env.CLAVIA_AUDIENCE } : {}),
   ...(process.env.CLAVIA_SCOPES ? { scopes: process.env.CLAVIA_SCOPES.split(" ") } : {}),
