@@ -44,13 +44,14 @@ export default async function Home() {
 
       <p>
         Their addresses are <span className="machine">first-name@acme.test</span>, and the password
-        is <span className="machine">{CAST_PASSWORD}</span>.
+        is <span className="machine">{CAST_PASSWORD}</span>. Signing out here signs you out of
+        Clavia too, so the next sign-in can be somebody else.
       </p>
 
       <p>
         {/* A route handler, not a page: a full navigation, so a plain link. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a className="button" href="/auth/sign-in?return_to=/me">
+        <a className="button" href="/auth/sign-in?return_to=/reports">
           Sign in
         </a>
       </p>

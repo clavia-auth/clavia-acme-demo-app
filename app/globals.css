@@ -280,8 +280,23 @@ p {
   padding-bottom: 0.4rem;
 }
 
+.ledger tbody tr {
+  position: relative;
+}
+
 .ledger tbody tr:nth-child(odd) {
   background: var(--bar);
+}
+
+/* The title is the link, and its hit area is the row. */
+.ledger tbody a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ledger tbody tr:hover {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
 }
 
 .ledger tbody tr:last-child td {
@@ -451,6 +466,24 @@ input:focus-visible {
   border-left: 3px solid var(--stamp);
   border-radius: 0 3px 3px 0;
   background: color-mix(in srgb, var(--stamp) 8%, var(--paper));
+}
+
+/* The same shape for what went right, so a person reads one place for the outcome either way. */
+.notice-done {
+  border-left-color: var(--go);
+  background: color-mix(in srgb, var(--go) 8%, var(--paper));
+}
+
+.hint {
+  display: block;
+  margin: 0.35rem 0 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .onwards {

@@ -1,8 +1,13 @@
 import Link from "next/link";
 
+import ActionButton from "../../action-button";
 import { approveReport, rejectReport, submitReport } from "../actions";
 
 import {
+  type Attempt,
+  DONE,
+  type Me,
+  type Report,
   apiUrl,
   formatDate,
   formatMoney,
@@ -15,17 +20,40 @@ import { clavia } from "@/lib/clavia";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * What happens to this report next, when there is nothing for this person to do about it. The API decides again
+ * whatever this says, so it explains rather than promises.
+ */
+function waitingOn(report: Report, me: Me | null, isTheirs: boolean): string {
+  const carries = (scope: string): boolean => me?.scopes.includes(scope) ?? false;
+
+  if (report.status === "draft") {
+    return isTheirs
+      ? "A draft is yours to submit, but your token does not carry write:expenses."
+      : "Somebody else's draft. Nothing happens to it until they submit it.";
+  }
+  if (report.status === "submitted") {
+    return isTheirs
+      ? "Waiting on somebody who can decide it: nobody decides their own report."
+      : carries("approve:expenses")
+        ? "Waiting on somebody whose relationships cover this report."
+        : "Waiting on a decision. Your token does not carry approve:expenses.";
+  }
+
+  return "Decided. Nothing more happens to it.";
+}
+
 /** One report, with what this caller may do to it next. */
 export default async function ReportPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; on?: string; done?: string }>;
 }) {
   const { id } = await params;
   await clavia.requireSession({ returnTo: `/reports/${id}` });
-  const { error } = await searchParams;
+  const { error, on, done } = await searchParams;
 
   const [read, mine] = await Promise.all([
     clavia.fetch(apiUrl(`/v1/reports/${id}`)),
@@ -36,7 +64,7 @@ export default async function ReportPage({
       <>
         <h1>Expense report</h1>
         <p className="notice" role="alert">
-          {refusalMessage(read.status)}
+          {refusalMessage(read.status, on as Attempt | undefined)}
         </p>
         <p className="onwards">
           <Link href="/reports">Back to the reports</Link>
@@ -71,9 +99,14 @@ export default async function ReportPage({
         </p>
       ) : null}
 
+      {done && DONE[done] ? (
+        <p className="notice notice-done" role="status">
+          {DONE[done]}
+        </p>
+      ) : null}
       {error ? (
         <p className="notice" role="alert">
-          {refusalMessage(Number(error))}
+          {refusalMessage(Number(error), on as Attempt | undefined)}
         </p>
       ) : null}
 
@@ -107,9 +140,7 @@ export default async function ReportPage({
       {maySubmit ? (
         <form className="actions" action={submitReport}>
           <input type="hidden" name="id" value={report.id} />
-          <button className="button" type="submit">
-            Submit it
-          </button>
+          <ActionButton busy="Submitting…">Submit it</ActionButton>
         </form>
       ) : null}
 
@@ -117,28 +148,18 @@ export default async function ReportPage({
         <div className="actions">
           <form action={approveReport}>
             <input type="hidden" name="id" value={report.id} />
-            <button className="button" type="submit">
-              Approve
-            </button>
+            <ActionButton busy="Approving…">Approve</ActionButton>
           </form>
           <form action={rejectReport}>
             <input type="hidden" name="id" value={report.id} />
-            <button className="button button-against" type="submit">
+            <ActionButton className="button button-against" busy="Rejecting…">
               Reject
-            </button>
+            </ActionButton>
           </form>
         </div>
       ) : null}
 
-      {!maySubmit && !mayDecide ? (
-        <p>
-          {report.status === "draft" && !isTheirs
-            ? "Somebody else's draft: there is nothing to do here until they submit it."
-            : report.status === "submitted" && isTheirs
-              ? "Submitted. Nobody decides their own report, so somebody else takes it from here."
-              : "Nothing left to do."}
-        </p>
-      ) : null}
+      {!maySubmit && !mayDecide ? <p>{waitingOn(report, me, isTheirs)}</p> : null}
     </>
   );
 }

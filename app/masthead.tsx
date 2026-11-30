@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { apiUrl, parseMe } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 import { THEMES, THEME_LABELS, type Theme } from "@/lib/theme";
@@ -16,11 +18,17 @@ export default async function Masthead({ theme }: { theme: Theme }) {
     <>
       <header className="masthead">
         <div className="masthead-inner">
-          {/* A route handler and a full navigation, so plain links. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="wordmark" href="/">
-            Acme Expenses
-          </a>
+          {/* Signed in, the wordmark goes where the work is; signed out, to the front door. */}
+          {session ? (
+            <Link className="wordmark" href="/reports">
+              Acme Expenses
+            </Link>
+          ) : (
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a className="wordmark" href="/">
+              Acme Expenses
+            </a>
+          )}
           <div className="masthead-tools">
             {/* A plain form, as everything here: the choice works with no JavaScript. */}
             <form
@@ -57,7 +65,9 @@ export default async function Masthead({ theme }: { theme: Theme }) {
         <div className="rail">
           <div className="rail-inner">
             <span className="rail-part">
-              {session.person.name ?? session.person.email ?? session.person.sub}
+              <Link href="/me">
+                {session.person.name ?? session.person.email ?? session.person.sub}
+              </Link>
             </span>
             <span className="rail-part rail-scopes">
               {me

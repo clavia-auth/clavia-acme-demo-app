@@ -1,8 +1,18 @@
 import Link from "next/link";
 
+import ActionButton from "../action-button";
 import { fileReport } from "./actions";
 
-import { apiUrl, formatMoney, parseMe, parseReports, personLabel, refusalMessage } from "@/lib/api";
+import {
+  type Attempt,
+  DONE,
+  apiUrl,
+  formatMoney,
+  parseMe,
+  parseReports,
+  personLabel,
+  refusalMessage,
+} from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +21,10 @@ export const dynamic = "force-dynamic";
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; on?: string; done?: string }>;
 }) {
   await clavia.requireSession({ returnTo: "/reports" });
-  const { error } = await searchParams;
+  const { error, on, done } = await searchParams;
 
   const [listed, mine] = await Promise.all([
     clavia.fetch(apiUrl("/v1/reports")),
@@ -42,9 +52,15 @@ export default async function ReportsPage({
           </>
         )}
       </p>
+
+      {done && DONE[done] ? (
+        <p className="notice notice-done" role="status">
+          {DONE[done]}
+        </p>
+      ) : null}
       {error ? (
         <p className="notice" role="alert">
-          {refusalMessage(Number(error))}
+          {refusalMessage(Number(error), on as Attempt | undefined)}
         </p>
       ) : null}
 
@@ -85,7 +101,9 @@ export default async function ReportsPage({
               {reports.length === 0 ? (
                 <tr>
                   <td className="nothing" colSpan={seesEverybody ? 4 : 3}>
-                    Nothing yet.
+                    {mayFile
+                      ? "No reports yet. File the first one below."
+                      : "No report here is yours to read yet."}
                   </td>
                 </tr>
               ) : null}
@@ -110,9 +128,11 @@ export default async function ReportsPage({
               <span>Amount in euros</span>
               <input id="amount" name="amount" type="number" min="0.01" step="0.01" required />
             </label>
-            <button className="button" type="submit">
-              File it
-            </button>
+            {/* The model's own rule, where it is useful: above the threshold only finance decides. */}
+            <p className="hint">
+              Up to €500 your manager decides it. Above that, only finance can.
+            </p>
+            <ActionButton busy="Filing…">File it</ActionButton>
           </form>
         </>
       ) : (
@@ -123,7 +143,7 @@ export default async function ReportsPage({
       )}
 
       <p className="onwards">
-        <Link href="/me">Your account</Link>
+        <Link href="/me">What your token says</Link>
       </p>
     </>
   );

@@ -141,18 +141,32 @@ export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount / 100);
 }
 
+/** The action a page asked the API for, carried through the redirect so a refusal can say what was refused. */
+export type Attempt = "file" | "submit" | "approve" | "reject";
+
 /**
  * What the API's refusal means, in words a page can show. Never its body: a problem document may name a report the
- * person is not meant to know about, and the status is enough to say what to do next.
+ * person is not meant to know about. The attempt is the page's own, so a refusal can say which rule was in the way
+ * — the token's scopes, or the relationships behind them.
  */
-export function refusalMessage(status: number): string {
+export function refusalMessage(status: number, on?: Attempt): string {
   switch (status) {
     case 400:
       return "That request was not built right.";
     case 403:
-      // Either the token lacks the scope, or this report is not this person's to touch: the API does not say
-      // which, and neither does this.
-      return "That is not yours to do.";
+      // The scope is the API's first gate and the relationship graph its second, so a 403 on a decision means the
+      // relationships refused: the team the report belongs to, or the amount it is worth.
+      switch (on) {
+        case "approve":
+        case "reject":
+          return "Refused. A scope lets you ask for a decision; the relationships make it — this report is not one of yours to decide.";
+        case "submit":
+          return "Refused. A report is the employee's to submit, and only while it is a draft.";
+        case "file":
+          return "Refused. Filing a report needs write:expenses.";
+        default:
+          return "That is not yours to do.";
+      }
     case 404:
       return "No such report.";
     case 409:
@@ -166,3 +180,11 @@ export function refusalMessage(status: number): string {
       return `The API refused the request (${status}).`;
   }
 }
+
+/** What a page says back once the API has done it, and what it means for the report now. */
+export const DONE: Record<string, string> = {
+  filed: "Filed. It stays a draft until you submit it.",
+  submitted: "Submitted. Nobody decides their own report, so it is somebody else's now.",
+  approved: "Approved. Whoever filed it sees the decision at once.",
+  rejected: "Rejected. Whoever filed it sees the decision at once.",
+};

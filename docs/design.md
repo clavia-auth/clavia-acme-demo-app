@@ -65,6 +65,18 @@ Left-aligned, one column: 56rem for the ledger, 34rem for a form, prose under 68
 A report is a docket: title, the amount at display size, the facts in a ruled box, and — only once
 somebody has decided — the stamp.
 
+## What the pages say
+
+The demo is about a decision, so every page closes the loop on one:
+
+- an action answers in words that carry the consequence — "Submitted. Nobody decides their own report, so it
+  is somebody else's now" — in the same place a refusal appears;
+- a refusal names the rule that was in the way. A `403` on a decision is not "not yours to do" but "a scope lets
+  you ask for a decision; the relationships make it", because that is what the API checked;
+- a report with nothing to do on it says what it is waiting for, and on whom;
+- an empty ledger invites: "No reports yet. File the first one below.";
+- the form teaches the model's own rule where it is useful: above €500, only finance decides.
+
 ## Principles
 
 1. The authorization facts are letterhead, in live data, on every page.
