@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { apiUrl, parseMe } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
@@ -30,6 +31,9 @@ export default async function MePage() {
       ) : (
         <p role="alert">The API refused the request ({answer.status}).</p>
       )}
+      <p>
+        <Link href="/reports">Expense reports</Link>
+      </p>
       <form method="post" action="/auth/sign-out">
         <button type="submit">Sign out</button>
       </form>

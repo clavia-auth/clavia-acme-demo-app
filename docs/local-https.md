@@ -14,7 +14,7 @@ The dev server listens on **3100**, not Next's default 3000, which the Clavia da
 `.test` is reserved by RFC 6761. Never `.local` (macOS resolves it through Bonjour, seconds per lookup).
 
 1. **Names and certificates**: `make setup` in the API repository does both — `127.0.0.2 app.acme.test
-   api.acme.test` in `/etc/hosts`, the macOS loopback alias, and the mkcert certificate its Caddy serves these names
+api.acme.test` in `/etc/hosts`, the macOS loopback alias, and the mkcert certificate its Caddy serves these names
    with. Nothing of the sort lives here: this repository has no Caddy and no `certs/`.
 2. **Clavia**: its own `./setup-ssl.sh` does the same for `*.clavia.test`.
 3. **Trust for Node**: Node does not read the system store. Export `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"` in your shell profile (and in the

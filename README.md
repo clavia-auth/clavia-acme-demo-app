@@ -16,6 +16,9 @@ token.
 | `proxy.ts`                   | Sends a browser without a session to sign in (a shortcut; pages still ask)             |
 | `app/page.tsx`               | Public landing page                                                                    |
 | `app/me/page.tsx`            | Protected: who the API says is calling, then a sign-out form                           |
+| `app/reports/page.tsx`       | The reports the API lets this person see, and the form that files one                  |
+| `app/reports/[id]/page.tsx`  | One report, with submit, approve and reject — offered by the token's scopes            |
+| `app/reports/actions.ts`     | The calls those forms make, each with the session's access token, on the server        |
 
 ## Run it
 

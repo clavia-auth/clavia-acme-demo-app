@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { clavia } from "@/lib/clavia";
 
 // Reads the session cookie, so never prerendered.
@@ -12,7 +13,7 @@ export default async function Home() {
       <p>A demo of Clavia: one sign-in, roles, and decisions made by OpenFGA.</p>
       {session ? (
         <p>
-          <a href="/me">Your account</a>
+          <Link href="/reports">Expense reports</Link> · <Link href="/me">Your account</Link>
         </p>
       ) : (
         <p>

@@ -13,5 +13,16 @@ without a session sees.
 | 5   | Sign out                                       | The session ends here and at Clavia; `/me` sends you to sign in again                           |
 | 6   | An operator ends the session at Clavia         | Back-channel logout: the next request here has no session                                       |
 
-Slices to come: expense reports with OpenFGA decisions (a manager approves their own team's reports only), step-up
-(a large amount asks for a second factor, RFC 9470), and a third-party application with consent.
+## Expense reports
+
+| #   | Scenario                                    | What to watch                                                                               |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 7   | Alice files a report at `/reports`          | A draft, hers; the form is there because her token carries `write:expenses`                 |
+| 8   | Alice opens the report and submits it       | `draft` becomes `submitted`; she has no approve button, and the API would refuse her anyway |
+| 9   | Bob (a manager) opens `/reports`            | He sees everybody's, because his token carries `approve:expenses`                           |
+| 10  | Bob approves Alice's report                 | `approved`, with `decided_by` naming him                                                    |
+| 11  | Bob files one of his own and submits it     | No approve button on his own: nobody decides their own, and the API answers 403 if asked    |
+| 12  | Carol (finance) opens one of Alice's drafts | Nothing to do until it is submitted                                                         |
+
+Slices to come: OpenFGA decisions (a manager approves their own team's reports only, finance above an amount),
+step-up (a large amount asks for a second factor, RFC 9470), and a third-party application with consent.

@@ -29,3 +29,99 @@ export function apiUrl(path: string): string {
 
   return new URL(path, base).toString();
 }
+
+/** A report's status, as the API writes it (docs/openapi/acme-api.yaml, schema `Report`). */
+export type ReportStatus = "draft" | "submitted" | "approved" | "rejected";
+
+/** One expense report, as `GET /v1/reports/{id}` answers it, with the API's snake_case read into camelCase. */
+export interface Report {
+  id: string;
+  employee: string;
+  title: string;
+  /** In the currency's minor unit (cents): the API deals in whole numbers only. */
+  amount: number;
+  currency: string;
+  status: ReportStatus;
+  filedAt: string;
+  updatedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+}
+
+const STATUSES: ReportStatus[] = ["draft", "submitted", "approved", "rejected"];
+
+function text(from: Record<string, unknown>, key: string): string {
+  const value = from[key];
+  if (typeof value !== "string") throw new Error(`The API's report has no ${key}.`);
+  return value;
+}
+
+function textOrNull(from: Record<string, unknown>, key: string): string | null {
+  const value = from[key];
+  if (value !== null && typeof value !== "string")
+    throw new Error(`The API's report has a bad ${key}.`);
+  return value;
+}
+
+/** Reads the API's answer as a `Report`, or throws: a server component must not render what it cannot trust. */
+export function parseReport(body: unknown): Report {
+  if (typeof body !== "object" || body === null)
+    throw new Error("The API's answer is not an object.");
+  const from = body as Record<string, unknown>;
+  const status = from.status;
+  if (typeof status !== "string" || !STATUSES.includes(status as ReportStatus)) {
+    throw new Error("The API's report has no status this version knows.");
+  }
+  if (typeof from.amount !== "number" || !Number.isInteger(from.amount)) {
+    throw new Error("The API's report has no whole amount.");
+  }
+
+  return {
+    id: text(from, "id"),
+    employee: text(from, "employee"),
+    title: text(from, "title"),
+    amount: from.amount,
+    currency: text(from, "currency"),
+    status: status as ReportStatus,
+    filedAt: text(from, "filed_at"),
+    updatedAt: text(from, "updated_at"),
+    decidedBy: textOrNull(from, "decided_by"),
+    decidedAt: textOrNull(from, "decided_at"),
+  };
+}
+
+/** Reads `GET /v1/reports`, whose answer is `{ items }`. */
+export function parseReports(body: unknown): Report[] {
+  if (typeof body !== "object" || body === null)
+    throw new Error("The API's answer is not an object.");
+  const { items } = body as Record<string, unknown>;
+  if (!Array.isArray(items)) throw new Error("The API's answer has no items.");
+
+  return items.map(parseReport);
+}
+
+/** The amount as a person reads it: the API's cents, in the report's own currency. */
+export function formatMoney(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount / 100);
+}
+
+/**
+ * What the API's refusal means, in words a page can show. Never its body: a problem document may name a report the
+ * person is not meant to know about, and the status is enough to say what to do next.
+ */
+export function refusalMessage(status: number): string {
+  switch (status) {
+    case 400:
+      return "That request was not built right.";
+    case 403:
+      return "Your access token does not allow that.";
+    case 404:
+      return "No such report.";
+    case 409:
+      return "The report has moved on. Reload the page.";
+    case 422:
+      return "The title or the amount was refused.";
+    default:
+      return `The API refused the request (${status}).`;
+  }
+}
