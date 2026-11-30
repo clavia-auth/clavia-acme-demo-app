@@ -8,6 +8,20 @@ import { Redis } from "ioredis";
 // Connected at the first command, not when `next build` loads this module.
 const redis = new Redis(process.env.REDIS_URL ?? "redis://127.0.0.1:6379", { lazyConnect: true });
 
+/** Every error in a `cause` chain as `name: message (code)`, so a `fetch failed` shows its TLS or network reason. */
+function causeChain(error: Error): string[] {
+  const chain: string[] = [];
+  for (
+    let cause: unknown = error.cause;
+    cause instanceof Error && chain.length < 5;
+    cause = cause.cause
+  ) {
+    const code = "code" in cause && typeof cause.code === "string" ? ` (${cause.code})` : "";
+    chain.push(`${cause.name}: ${cause.message}${code}`);
+  }
+  return chain;
+}
+
 export const clavia = createClavia({
   sessions: redisSessionStore(redis),
   attempts: redisAttemptStore(redis),
@@ -18,7 +32,7 @@ export const clavia = createClavia({
     console.error("[clavia] sign-in refused", {
       reason: error.reason,
       code: error.code,
-      cause: error.cause instanceof Error ? error.cause.message : null,
+      causes: causeChain(error),
     });
     return new Response("Sign-in failed.", {
       status: error.status,
