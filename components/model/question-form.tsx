@@ -219,6 +219,7 @@ export function QuestionForm({
                       type="checkbox"
                       name="on"
                       value={tuple.id}
+                      aria-label={relationshipText(tuple)}
                       defaultChecked={!off}
                       key={`${tuple.id}-${off}`}
                       className="mt-1 accent-primary"

@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { AnswersGrid, Legend, type Column } from "./answers-grid";
+import { Graph } from "./graph";
 import { QuestionForm } from "./question-form";
+import { Source } from "./source";
 import { Why } from "./why";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { check, type Check } from "@/lib/fga/check";
+import { layout, routeOf } from "@/lib/fga/graph";
 import type { Model } from "@/lib/fga/model";
 import { parse, ParseError } from "@/lib/fga/parse";
 import { OBJECT_TYPE, PEOPLE, TUPLES, USER_TYPE, financeThreshold } from "@/lib/fga/scenario";
@@ -63,9 +66,13 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
     return results;
   }, [model, columns, tuples, state.report.id, state.amount]);
 
+  const graph = useMemo(() => (model ? layout(model) : null), [model]);
+  const [hovered, setHovered] = useState<string | null>(null);
+
   const selected = state.cell
     ? (checks.get(`${state.cell.person}.${state.cell.relation}`) ?? null)
     : null;
+  const route = selected && graph ? routeOf(selected, graph.edges) : null;
   const selectedName = state.cell
     ? (PEOPLE.find((person) => person.id === state.cell?.person)?.name.split(" ")[0] ?? null)
     : null;
@@ -79,7 +86,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
         threshold={threshold}
       />
 
-      <div className="grid content-start gap-6">
+      <div className="grid min-w-0 content-start gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Answers</CardTitle>
@@ -107,17 +114,20 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
         </Card>
       </div>
 
-      <Card className="content-start lg:col-span-2 xl:col-span-1">
+      <Card className="min-w-0 content-start lg:col-span-2 xl:col-span-1">
         <CardHeader>
           <CardTitle>The model</CardTitle>
           <CardDescription>acme.fga, as the API serves it.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <details className="group" open>
+        <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          {graph ? (
+            <Graph graph={graph} route={route} hovered={hovered} onHover={setHovered} />
+          ) : null}
+          <details className="group">
             <summary className="cursor-pointer text-sm font-medium">Source</summary>
-            <pre className="mt-3 overflow-x-auto rounded-md bg-muted/60 p-3 font-mono text-xs leading-relaxed">
-              {source}
-            </pre>
+            <div className="mt-3">
+              <Source source={source} model={model} hovered={hovered} onHover={setHovered} />
+            </div>
           </details>
         </CardContent>
       </Card>
