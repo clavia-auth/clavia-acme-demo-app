@@ -1,0 +1,47 @@
+# The Acme Expenses API's authorization model, for people to read. `resources/authorization/acme.json` is what is
+# sent to Clavia, and the two are kept equal by a test; `fga model transform --file acme.fga` produces the JSON.
+#
+# Three questions the API asks of it:
+#   writer   may this person change or submit this report?       the employee, and nobody else
+#   viewer   may this person see this report?                    the employee, their team's manager, an auditor
+#   decider  may this person approve or reject this report?      their team's manager, or an approver above an
+#                                                                amount — and never the person who filed it
+#
+# `role` is Clavia's: Clavia writes who holds one, from its own roles, and the API never does. Everything else is
+# the API's own, written as reports are filed.
+
+model
+  schema 1.1
+
+type user
+
+type role
+  relations
+    define member: [user]
+
+type team
+  relations
+    define member: [user]
+    define manager: [user]
+
+type company
+  relations
+    # Whoever holds one of these roles may see every report.
+    define auditor: [role#member]
+    # …and decide one, once it is worth at least the threshold the relationship carries.
+    define approver: [role#member with large_amount]
+
+type report
+  relations
+    define employee: [user]
+    define owner_team: [team]
+    define company: [company]
+    define writer: employee
+    define viewer: employee or auditor from company or manager from owner_team
+    define decider: (approver from company or manager from owner_team) but not employee
+
+# The amount comes from the request, the threshold from the relationship: finance decides above one amount,
+# an administrator above none.
+condition large_amount(amount: int, threshold: int) {
+  amount >= threshold
+}
