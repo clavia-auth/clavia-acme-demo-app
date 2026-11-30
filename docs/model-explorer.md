@@ -170,6 +170,8 @@ the graph and the grid follow. Without JavaScript, the button is not shown.
   parsed, under a banner: "Showing the last version that parsed (line 41: expected a relation name)".
 - The edited model stays in the browser's `sessionStorage` and nowhere else. **Reset** brings back the copy the app
   ships. A banner says "Edited here, not in force" for as long as the edit lasts.
+- While the model is edited, **Download test** is made in the browser from the edited model, by the same function
+  the server uses, and a second link downloads the edited `acme.fga` that the test file's `model_file` names.
 - The page never provisions a model. Putting a model in force is `make provision` in the API, after a review.
 
 ## The evaluator
