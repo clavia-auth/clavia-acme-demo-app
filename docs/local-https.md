@@ -19,4 +19,4 @@ The dev server listens on **3100**, not Next's default 3000, which the Clavia da
 "*.acme.test" acme.test`. Caddy reads them from `certs/`.
 3. **Trust for Node**: Node does not read the system store. Export `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"` in your shell profile (and in the
    environment of your IDE's run configuration): Node reads it at start, so `.env.local` is too late. This lets this server call `https://auth.clavia.test` and `https://api.acme.test`.
-4. **Run**: `cp .env.example .env.local`, fill it from the API repository's `var/credentials.env`, then `npm run dev`.
+4. **Run**: `cp .env.example .env.local`, fill it from the API repository's `var/app.env`, then `npm run dev`.

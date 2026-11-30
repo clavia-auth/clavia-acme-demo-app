@@ -20,7 +20,7 @@ token.
 ## Run it
 
 1. Set up Clavia, the API and its Clavia configuration first (the API repository's README: `acme:provision` creates the
-   API, roles and both clients in Clavia and writes this application's client id and secret to `var/credentials.env`).
+   API, roles and both clients in Clavia and writes this application's client id and secret to `var/app.env`).
    It also makes the people to sign in as, password `acme-demo-password`: `alice@acme.test` (employee),
    `bob@acme.test` (manager), `carol@acme.test` (finance), `charlie@acme.test` (admin).
 2. Local https on `app.acme.test`: [docs/local-https.md](docs/local-https.md).
