@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type { Answer, Check } from "@/lib/fga/check";
+import type { Column } from "@/lib/fga/columns";
 import { reason } from "@/lib/fga/explain";
 import type { Person } from "@/lib/fga/scenario";
 import { toQuery, type ExplorerState } from "@/lib/fga/state";
@@ -19,11 +20,6 @@ const LOOK: Record<Answer, { glyph: string; className: string; word: string }> =
   "condition-false": { glyph: "✗", className: "text-warning", word: "no" },
   "missing-context": { glyph: "?", className: "text-warning font-semibold", word: "cannot tell" },
 };
-
-export interface Column {
-  relation: string;
-  definition: string;
-}
 
 /**
  * The cast down the side, the questions the API asks across the top. Every cell is a link that selects it, and the

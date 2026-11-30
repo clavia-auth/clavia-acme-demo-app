@@ -1,28 +1,23 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { AnswersGrid, Legend, type Column } from "./answers-grid";
+import { AnswersGrid, Legend } from "./answers-grid";
 import { Graph } from "./graph";
 import { QuestionForm } from "./question-form";
 import { Source } from "./source";
 import { Why } from "./why";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { check, type Check } from "@/lib/fga/check";
+import { columnsOf } from "@/lib/fga/columns";
 import { layout, routeOf } from "@/lib/fga/graph";
 import type { Model } from "@/lib/fga/model";
 import { parse, ParseError } from "@/lib/fga/parse";
 import { OBJECT_TYPE, PEOPLE, TUPLES, USER_TYPE, financeThreshold } from "@/lib/fga/scenario";
-import type { ExplorerState } from "@/lib/fga/state";
-
-/** The questions across the top: the report's relations that are worked out, not written (`writer`, `viewer`, …). */
-export function columnsOf(model: Model): Column[] {
-  const type = model.types.find((candidate) => candidate.name === OBJECT_TYPE);
-  return (type?.relations ?? [])
-    .filter((relation) => relation.rewrite.kind !== "direct")
-    .map((relation) => ({ relation: relation.name, definition: relation.rewrite.text }));
-}
+import { toQuery, type ExplorerState } from "@/lib/fga/state";
 
 /**
  * The model explorer: the question, the answers, and the model (docs/model-explorer.md). A client component so an
@@ -129,6 +124,18 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
               <Source source={source} model={model} hovered={hovered} onHover={setHovered} />
             </div>
           </details>
+          <div className="flex items-center gap-3">
+            <Button asChild variant="outline" size="sm">
+              {/* A route handler, so a plain link: the file the question on the page makes. */}
+              <a href={`/model/acme.fga.yaml${toQuery(state)}`} download="acme.fga.yaml">
+                <Download aria-hidden />
+                Download test
+              </a>
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              For <code className="font-mono">fga model test</code>, beside acme.fga in the API.
+            </span>
+          </div>
         </CardContent>
       </Card>
     </div>
