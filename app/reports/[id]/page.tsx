@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import ActionButton from "../../action-button";
-import { approveReport, rejectReport, submitReport } from "../actions";
+import { approveReport, deleteReport, rejectReport, submitReport } from "../actions";
 
 import {
   type Attempt,
@@ -105,6 +105,16 @@ export default async function ReportPage({
             <form action={submitReport}>
               <input type="hidden" name="id" value={report.id} />
               <ActionButton busy="Submitting…">Submit it</ActionButton>
+            </form>
+          ) : null}
+
+          {/* A draft is the employee's own note, and theirs to throw away: submitted, it is a record. */}
+          {maySubmit ? (
+            <form action={deleteReport}>
+              <input type="hidden" name="id" value={report.id} />
+              <ActionButton className="button button-against" busy="Throwing away…">
+                Throw it away
+              </ActionButton>
             </form>
           ) : null}
 

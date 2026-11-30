@@ -45,6 +45,19 @@ async function act(form: FormData, action: "submit" | "approve" | "reject"): Pro
   redirect(`/reports/${id}?done=${DID[action]}`);
 }
 
+/**
+ * Throw a draft away. The API decides whether it still is one: a report submitted while this page was open
+ * comes back 409, and the page says so rather than pretending it is gone.
+ */
+export async function deleteReport(form: FormData): Promise<void> {
+  const id = String(form.get("id") ?? "");
+  const answer = await clavia.fetch(apiUrl(`/v1/reports/${id}`), { method: "DELETE" });
+  if (!answer.ok) redirect(`/reports/${id}?error=${answer.status}&on=delete`);
+
+  revalidatePath("/reports");
+  redirect("/reports?done=deleted");
+}
+
 export async function submitReport(form: FormData): Promise<void> {
   return act(form, "submit");
 }

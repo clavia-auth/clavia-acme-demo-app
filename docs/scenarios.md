@@ -23,6 +23,8 @@ without a session sees.
 | 10  | Bob approves Alice's report                 | `approved`, with `decided_by_name` naming him (beside `decided_by_id`)                      |
 | 11  | Bob files one of his own and submits it     | No approve button on his own: nobody decides their own, and the API answers 403 if asked    |
 | 12  | Carol (finance) opens one of Alice's drafts | Nothing to do until it is submitted                                                         |
+| 12a | Alice throws away a draft she filed twice   | Gone from her list, and the relationships written about it are forgotten with it            |
+| 12b | Alice tries the same on a submitted one     | 409: it is a record somebody has been asked to act on, and the button is not offered        |
 
 ## Relationships, not scopes
 

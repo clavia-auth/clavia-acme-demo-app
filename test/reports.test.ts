@@ -100,4 +100,11 @@ describe("refusalMessage", () => {
     expect(refusalMessage(409)).toMatch(/Reload/);
     expect(refusalMessage(418)).toContain("418");
   });
+
+  it("names the rule that was in the way, where the page knows what it asked for", () => {
+    expect(refusalMessage(403, "approve")).toMatch(/relationships/);
+    expect(refusalMessage(403, "delete")).toMatch(/while it is a draft/);
+    // Thrown away a moment too late: it is somebody else's to act on now.
+    expect(refusalMessage(409, "delete")).toMatch(/record now/);
+  });
 });

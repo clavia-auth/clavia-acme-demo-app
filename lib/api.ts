@@ -142,7 +142,7 @@ export function formatMoney(amount: number, currency: string): string {
 }
 
 /** The action a page asked the API for, carried through the redirect so a refusal can say what was refused. */
-export type Attempt = "file" | "submit" | "approve" | "reject";
+export type Attempt = "file" | "submit" | "approve" | "reject" | "delete";
 
 /**
  * What the API's refusal means, in words a page can show. Never its body: a problem document may name a report the
@@ -162,6 +162,8 @@ export function refusalMessage(status: number, on?: Attempt): string {
           return "Refused. A scope lets you ask for a decision; the relationships make it — this report is not one of yours to decide.";
         case "submit":
           return "Refused. A report is the employee's to submit, and only while it is a draft.";
+        case "delete":
+          return "Refused. A report is the employee's to throw away, and only while it is a draft.";
         case "file":
           return "Refused. Filing a report needs write:expenses.";
         default:
@@ -170,7 +172,9 @@ export function refusalMessage(status: number, on?: Attempt): string {
     case 404:
       return "No such report.";
     case 409:
-      return "The report has moved on. Reload the page.";
+      return on === "delete"
+        ? "It has been submitted, so it is a record now: somebody else has been asked to act on it."
+        : "The report has moved on. Reload the page.";
     case 422:
       return "The title or the amount was refused.";
     case 503:
@@ -187,4 +191,5 @@ export const DONE: Record<string, string> = {
   submitted: "Submitted. Nobody decides their own report, so it is somebody else's now.",
   approved: "Approved. Whoever filed it sees the decision at once.",
   rejected: "Rejected. Whoever filed it sees the decision at once.",
+  deleted: "Thrown away. Nothing of it is kept, here or at Clavia.",
 };
