@@ -1,0 +1,20 @@
+# Local HTTPS
+
+The demo runs over https on dedicated names, as a real deployment does: the session cookie is `Secure`, and Clavia
+refuses plain http issuers outside development.
+
+| Name               | Serves                                                                          |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `app.acme.test`    | This application (Caddy in front of `next dev` on port 3000)                    |
+| `api.acme.test`    | The Acme Expenses API (Caddy and PHP-FPM, in the API repository's compose file) |
+| `auth.clavia.test` | Clavia itself, from your Clavia checkout                                        |
+
+`.test` is reserved by RFC 6761. Never `.local` (macOS resolves it through Bonjour, seconds per lookup).
+
+1. **Names**: add `127.0.0.2 app.acme.test api.acme.test` to `/etc/hosts` (the API repository's `setup.sh` prints the
+   line and the macOS loopback alias it needs).
+2. **Certificates**: `mkcert -install`, then `mkcert -cert-file certs/acme.pem -key-file certs/acme-key.pem
+"*.acme.test" acme.test`. Caddy reads them from `certs/`.
+3. **Trust for Node**: Node does not read the system store. Set `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"`
+   so this server can call `https://auth.clavia.test` and `https://api.acme.test`.
+4. **Run**: `cp .env.example .env.local`, fill it from the API repository's `var/credentials.env`, then `npm run dev`.
