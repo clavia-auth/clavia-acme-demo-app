@@ -31,10 +31,14 @@
 
   --sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  color-scheme: light dark;
 }
 
+/* Dark twice over: by the system's setting unless the reader chose light, and whenever the reader chose dark. The
+   choice is `data-theme` on <html>, set by the server from the cookie the theme switch writes. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #141c1c;
     --bar: #1e2b29;
     --ink: #e7eee9;
@@ -43,6 +47,22 @@
     --stamp: #e08a7b;
     --go: #6cc295;
   }
+}
+
+:root[data-theme="dark"] {
+  --paper: #141c1c;
+  --bar: #1e2b29;
+  --ink: #e7eee9;
+  --ink-soft: #9aaba6;
+  --rule: #30403d;
+  --stamp: #e08a7b;
+  --go: #6cc295;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 *,
@@ -95,6 +115,43 @@ a:hover {
   max-width: var(--page);
   margin: 0 auto;
   padding: 1.1rem 1.25rem;
+}
+
+.masthead-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1.25rem;
+}
+
+/* Quiet on purpose: the boldness is the stamp's. The chosen one is ink and underlined; the others are soft. */
+.theme-switch {
+  display: flex;
+  font-size: 0.8125rem;
+}
+
+.theme-choice {
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.theme-choice:hover {
+  color: var(--ink);
+}
+
+.theme-choice[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: currentColor;
 }
 
 .wordmark {

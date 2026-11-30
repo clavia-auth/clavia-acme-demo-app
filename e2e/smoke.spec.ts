@@ -24,3 +24,15 @@ test("the public page sets no cookie and shows no token", async ({ request }) =>
   expect(response.headers()["set-cookie"]).toBeUndefined();
   expect(await response.text()).not.toMatch(/access_token|Bearer /);
 });
+
+test("the theme switch keeps the choice and sends the reader back", async ({ request }) => {
+  const response = await request.post("/theme", {
+    form: { theme: "dark" },
+    headers: { Referer: "https://app.acme.test/" },
+    maxRedirects: 0,
+  });
+
+  expect(response.status()).toBe(303);
+  expect(response.headers()["location"]).toBe("/");
+  expect(response.headers()["set-cookie"]).toContain("acme_theme=dark");
+});

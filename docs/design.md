@@ -28,6 +28,11 @@ signed in. Authorization is not a debug drawer here; it is the letterhead.
 A status has no colour of its own until somebody has decided: `draft` and `submitted` are ink.
 Dark mode remaps the same seven tokens; the concept does not change.
 
+The masthead's **theme switch** (System, Light, Dark) is a plain form posting to `/theme`, which keeps
+the choice in the `acme_theme` cookie for a year and sends the reader back to the page they were on.
+The layout sets `data-theme` on `<html>` from that cookie, so the server renders the chosen theme at
+once, with no script and no flash; "System" removes the cookie and `prefers-color-scheme` decides.
+
 ## Type
 
 - **Archivo** (self-hosted variable, 400–700) for everything a person reads. A squarish grotesque
