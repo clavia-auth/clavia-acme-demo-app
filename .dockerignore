@@ -1,0 +1,7 @@
+.next
+node_modules
+.env*
+!.env.example
+certs
+e2e
+test

@@ -19,5 +19,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      # No Clavia needed: the SDK reads its settings at the first request, not at build time.
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
