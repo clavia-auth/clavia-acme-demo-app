@@ -101,7 +101,7 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* ─── The masthead and the pass rail ─────────────────────────────────────────────────────────── */
+/* ─── The masthead ───────────────────────────────────────────────────────────────────────────── */
 
 .masthead {
   border-bottom: 1px solid var(--rule);
@@ -109,12 +109,27 @@ a:hover {
 
 .masthead-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1.5rem;
   max-width: var(--page);
   margin: 0 auto;
   padding: 1.1rem 1.25rem;
+}
+
+.masthead-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.9375rem;
+}
+
+/* The person's own name is the way to their account, as it is in any tool. */
+.masthead-who {
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .masthead-tools {
@@ -159,44 +174,6 @@ a:hover {
   font-weight: 700;
   letter-spacing: -0.015em;
   text-decoration: none;
-}
-
-/* Who the token says you are, what it carries, how strongly you signed in: the demo's whole subject, in live
-   data, where a letterhead goes. */
-.rail {
-  background: var(--bar);
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.875rem;
-}
-
-.rail-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem;
-}
-
-.rail-part {
-  padding: 0 0.9rem;
-  border-left: 1px solid var(--rule);
-}
-
-.rail-part:first-child {
-  padding-left: 0;
-  border-left: 0;
-  font-weight: 600;
-}
-
-.rail-part:last-child {
-  color: var(--ink-soft);
-}
-
-.rail-scopes {
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  word-spacing: 0.3em;
 }
 
 /* ─── The page ───────────────────────────────────────────────────────────────────────────────── */
@@ -333,16 +310,35 @@ p {
 
 /* ─── One report: the docket ─────────────────────────────────────────────────────────────────── */
 
+.docket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.docket-head h1 {
+  margin-bottom: 0.3rem;
+}
+
 .docket-amount {
-  margin-bottom: 0.9rem;
+  margin: 0;
   font-size: 2.4rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.015em;
 }
 
-.decision {
-  margin-bottom: 1.75rem;
+/* The right-hand side of a docket is what became of it: the buttons while it is open, the stamp once
+   somebody has decided. */
+.docket-decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
 }
 
 .facts {
@@ -372,7 +368,6 @@ p {
 /* The one bold thing on the page, and only once somebody has decided. */
 .stamp {
   display: inline-block;
-  margin: 0;
   padding: 0.4rem 1rem;
   border: 2px solid currentColor;
   border-radius: 2px;
@@ -450,13 +445,6 @@ input:focus-visible {
   background: transparent;
   color: var(--stamp);
   border-color: var(--stamp);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-bottom: 1.5rem;
 }
 
 .notice {
@@ -561,11 +549,6 @@ button[disabled] {
   .cast li,
   .cast-pairs li {
     grid-template-columns: 1fr;
-  }
-
-  .rail-part {
-    padding-left: 0;
-    border-left: 0;
   }
 }
 

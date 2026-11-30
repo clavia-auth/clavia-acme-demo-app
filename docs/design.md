@@ -48,8 +48,7 @@ Both are in `public/fonts`, so neither the build nor the container reaches the n
 Left-aligned, one column: 56rem for the ledger, 34rem for a form, prose under 68 characters.
 
 ```
- Acme Expenses                                      Sign out      masthead, hairline under
- Alice Martin │ read:expenses write:expenses │ one factor         the pass rail
+ Acme Expenses  Reports              Light Dark  Alice Martin  Sign out
 
  Expense reports                                                  page title
  Your token carries read:expenses, so these are your own.         one line, plain prose
@@ -62,8 +61,8 @@ Left-aligned, one column: 56rem for the ledger, 34rem for a form, prose under 68
  ──────────────────────────────────────────────────────
 ```
 
-A report is a docket: title, the amount at display size, the facts in a ruled box, and — only once
-somebody has decided — the stamp.
+A report is a docket: title and amount on the left, and on the right what can become of it — the
+buttons while it is open, the stamp once somebody has decided — then the facts in a ruled box.
 
 ## What the pages say
 
@@ -79,7 +78,7 @@ The demo is about a decision, so every page closes the loop on one:
 
 ## Principles
 
-1. The authorization facts are letterhead, in live data, on every page.
+1. The chrome navigates and nothing else; what the token carries is a page of its own.
 2. Spend the boldness in one place: the stamp. Everything else is ink, hairlines and ruled rows.
 3. Structure encodes content. Rows alternate because this is a ledger; the stamp exists only when a
    decision does. No numbered markers (nothing here is a sequence), no eyebrow labels, no cards.

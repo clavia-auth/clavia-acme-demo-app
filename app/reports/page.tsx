@@ -141,10 +141,6 @@ export default async function ReportsPage({
           form.
         </p>
       )}
-
-      <p className="onwards">
-        <Link href="/me">What your token says</Link>
-      </p>
     </>
   );
 }

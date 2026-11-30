@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { PERMITS, apiUrl, parseMe } from "@/lib/api";
 import { clavia } from "@/lib/clavia";
 
@@ -52,10 +50,6 @@ export default async function MePage() {
           The API refused the request ({answer.status}).
         </p>
       )}
-
-      <p className="onwards">
-        <Link href="/reports">Expense reports</Link>
-      </p>
     </>
   );
 }

@@ -90,14 +90,40 @@ export default async function ReportPage({
       <span className="crumb">
         <Link href="/reports">Expense reports</Link>
       </span>
-      <h1>{report.title}</h1>
-      <p className="docket-amount">{formatMoney(report.amount, report.currency)}</p>
 
-      {decided ? (
-        <p className="decision">
-          <span className={`stamp stamp-${report.status}`}>{report.status}</span>
-        </p>
-      ) : null}
+      {/* What the report is, what it is worth, and what can be done about it — in that order, across. */}
+      <div className="docket-head">
+        <div>
+          <h1>{report.title}</h1>
+          <p className="docket-amount">{formatMoney(report.amount, report.currency)}</p>
+        </div>
+
+        <div className="docket-decision">
+          {decided ? <span className={`stamp stamp-${report.status}`}>{report.status}</span> : null}
+
+          {maySubmit ? (
+            <form action={submitReport}>
+              <input type="hidden" name="id" value={report.id} />
+              <ActionButton busy="Submitting…">Submit it</ActionButton>
+            </form>
+          ) : null}
+
+          {mayDecide ? (
+            <>
+              <form action={approveReport}>
+                <input type="hidden" name="id" value={report.id} />
+                <ActionButton busy="Approving…">Approve</ActionButton>
+              </form>
+              <form action={rejectReport}>
+                <input type="hidden" name="id" value={report.id} />
+                <ActionButton className="button button-against" busy="Rejecting…">
+                  Reject
+                </ActionButton>
+              </form>
+            </>
+          ) : null}
+        </div>
+      </div>
 
       {done && DONE[done] ? (
         <p className="notice notice-done" role="status">
@@ -136,28 +162,6 @@ export default async function ReportPage({
         <dt>Report</dt>
         <dd className="machine">{report.id}</dd>
       </dl>
-
-      {maySubmit ? (
-        <form className="actions" action={submitReport}>
-          <input type="hidden" name="id" value={report.id} />
-          <ActionButton busy="Submitting…">Submit it</ActionButton>
-        </form>
-      ) : null}
-
-      {mayDecide ? (
-        <div className="actions">
-          <form action={approveReport}>
-            <input type="hidden" name="id" value={report.id} />
-            <ActionButton busy="Approving…">Approve</ActionButton>
-          </form>
-          <form action={rejectReport}>
-            <input type="hidden" name="id" value={report.id} />
-            <ActionButton className="button button-against" busy="Rejecting…">
-              Reject
-            </ActionButton>
-          </form>
-        </div>
-      ) : null}
 
       {!maySubmit && !mayDecide ? <p>{waitingOn(report, me, isTheirs)}</p> : null}
     </>
