@@ -1,7 +1,15 @@
-import type { GraphBox, GraphEdge, GraphLayout, Route } from "@/lib/fga/graph";
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { DRAWN_WIDTH, layout, type GraphBox, type GraphEdge, type Route } from "@/lib/fga/graph";
+import type { Model } from "@/lib/fga/model";
 import { cn } from "@/lib/utils";
 
 import { defineAnchor } from "./source";
+
+/** The narrowest it is drawn: below that, it scrolls sideways in its own box rather than overlapping. */
+const MIN_WIDTH = 520;
 
 interface Point {
   x: number;
@@ -71,16 +79,29 @@ function geometry(
  * in the source, and the reverse. The SVG is hidden from screen readers; the Why panel is its text.
  */
 export function Graph({
-  graph,
+  model,
   route,
   hovered,
   onHover,
 }: {
-  graph: GraphLayout;
+  model: Model;
   route: Route | null;
   hovered: string | null;
   onHover: (relation: string | null) => void;
 }) {
+  // Laid out for the width it has, and shown at that size: a wider column spreads the boxes further apart, so the
+  // arrows between them have room, rather than drawing bigger boxes. The server draws it for a typical width; the
+  // browser measures and draws it again. Below lg it keeps a minimum and scrolls sideways.
+  const frame = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(DRAWN_WIDTH);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const graph = useMemo(() => layout(model, Math.max(width, MIN_WIDTH)), [model, width]);
   const boxes = new Map(graph.boxes.map((box) => [box.type, box]));
 
   // Edges arriving at the top of one box spread out, so they do not all meet in one point.
@@ -114,12 +135,12 @@ export function Graph({
   const faded = route !== null;
 
   return (
-    <figure className="grid gap-2 overflow-x-auto lg:overflow-visible">
+    <figure ref={frame} className="grid min-w-0 gap-2 overflow-x-auto">
       <svg
         viewBox={`0 0 ${graph.width} ${graph.height}`}
-        className="mx-auto w-full min-w-[34rem] overflow-visible text-foreground lg:min-w-0"
-        // Drawn for its own width; on a wide card it grows a little, never to twice its size.
-        style={{ maxWidth: `${Math.round(graph.width * 1.4)}px` }}
+        width={graph.width}
+        height={graph.height}
+        className="block overflow-visible text-foreground"
         aria-hidden
         role="presentation"
       >

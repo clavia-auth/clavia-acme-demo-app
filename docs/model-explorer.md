@@ -86,14 +86,17 @@ keeps to the masthead's `max-w-5xl`.
 └──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────┘
 ```
 
-| Width              | The question                                    | The model                                                                                       | The answers and why        |
-| ------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------- |
-| From `lg` (1024px) | Reports and amount side by side                 | The graph and the source side by side, the graph about three fifths, at most 1.4 times its size | Side by side               |
-| Below `lg`         | One column; the relationships one group per row | The graph, scrolling sideways in its own box, then the source in a closed disclosure            | One column, why under them |
+| Width              | The question                                    | The model                                                                                                       | The answers and why        |
+| ------------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| From `lg` (1024px) | Reports and amount side by side                 | The graph and the source side by side, the graph about three fifths: laid out for that width, at its drawn size | Side by side               |
+| Below `lg`         | One column; the relationships one group per row | The graph, scrolling sideways in its own box, then the source in a closed disclosure                            | One column, why under them |
 
 ### 1. The model
 
-**The graph.** Server-rendered SVG, one box per type, each listing its relations. Layers run from `report` at the
+**The graph.** SVG, one box per type, each listing its relations. It is laid out for the width it has and shown at
+the size it is drawn: a wider column spreads each layer's boxes further apart, so the arrows between them can be told
+apart, rather than drawing bigger boxes. The server draws it for a typical width, and the browser measures its column
+and draws it again. Layers run from `report` at the
 top to `user` at the bottom, worked out from the model rather than fixed, so a type added to the model finds its
 place.
 

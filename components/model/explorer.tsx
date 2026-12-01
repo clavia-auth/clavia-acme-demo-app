@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { check, type Check } from "@/lib/fga/check";
 import { columnsOf } from "@/lib/fga/columns";
 import { readEdit, readEditOnServer, subscribe, writeEdit } from "@/lib/fga/edit-store";
-import { layout, routeOf } from "@/lib/fga/graph";
+import { edgesOf, routeOf } from "@/lib/fga/graph";
 import type { Model } from "@/lib/fga/model";
 import { parse, ParseError } from "@/lib/fga/parse";
 import { OBJECT_TYPE, PEOPLE, TUPLES, USER_TYPE, financeThreshold } from "@/lib/fga/scenario";
@@ -92,7 +92,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
     return results;
   }, [model, columns, tuples, state.report.id, state.amount]);
 
-  const graph = useMemo(() => (model ? layout(model) : null), [model]);
+  const edges = useMemo(() => (model ? edgesOf(model) : []), [model]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [relationshipsOpen, setRelationshipsOpen] = useState(false);
 
@@ -115,7 +115,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
   const selected = state.cell
     ? (checks.get(`${state.cell.person}.${state.cell.relation}`) ?? null)
     : null;
-  const route = selected && graph ? routeOf(selected, graph.edges) : null;
+  const route = selected ? routeOf(selected, edges) : null;
   const selectedName = state.cell
     ? (PEOPLE.find((person) => person.id === state.cell?.person)?.name.split(" ")[0] ?? null)
     : null;
@@ -225,8 +225,8 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
             </CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            {graph ? (
-              <Graph graph={graph} route={route} hovered={hovered} onHover={setHovered} />
+            {model ? (
+              <Graph model={model} route={route} hovered={hovered} onHover={setHovered} />
             ) : (
               <p className="text-sm text-destructive">
                 The model does not parse ({"error" in parsed ? parsed.error.where() : ""}).

@@ -41,7 +41,7 @@ export const BOX_WIDTH = 132;
 const HEADER = 24;
 const ROW = 17;
 const PADDING = 6;
-const LAYER_GAP = 58;
+const LAYER_GAP = 84;
 const SIDE_GAP = 36;
 const MARGIN = 48;
 
@@ -148,7 +148,15 @@ export function layersOf(model: Model, edges: GraphEdge[]): Map<string, number> 
   return layers;
 }
 
-export function layout(model: Model): GraphLayout {
+/** The width the diagram is drawn for: about what the model's graph column has on a wide screen. */
+export const DRAWN_WIDTH = 760;
+
+/**
+ * Where every box goes. The diagram is drawn for `width` and each layer's boxes are spread evenly across it, rather
+ * than packed in the middle, so a wide card shows the arrows between types with room to tell them apart. A layer
+ * that would not fit widens the drawing instead.
+ */
+export function layout(model: Model, drawnWidth = DRAWN_WIDTH): GraphLayout {
   const edges = edgesOf(model);
   const layers = layersOf(model, edges);
   const count = Math.max(0, ...layers.values()) + 1;
@@ -157,7 +165,7 @@ export function layout(model: Model): GraphLayout {
   for (const type of model.types) byLayer[layers.get(type.name) ?? 0].push(type.name);
 
   const widest = Math.max(1, ...byLayer.map((names) => names.length));
-  const width = MARGIN * 2 + widest * BOX_WIDTH + (widest - 1) * SIDE_GAP;
+  const width = Math.max(drawnWidth, MARGIN * 2 + widest * BOX_WIDTH + (widest - 1) * SIDE_GAP);
 
   const boxes: GraphBox[] = [];
   let y = 12;
@@ -166,10 +174,11 @@ export function layout(model: Model): GraphLayout {
       const type = model.types.find((candidate) => candidate.name === name);
       return HEADER + Math.max(1, type?.relations.length ?? 0) * ROW + PADDING;
     });
-    const rowWidth = names.length * BOX_WIDTH + (names.length - 1) * SIDE_GAP;
-    let x = (width - rowWidth) / 2;
+    // n boxes split the width into n equal slots, each box centred in its own.
+    const slot = (width - MARGIN * 2) / names.length;
     for (const [index, name] of names.entries()) {
       const type = model.types.find((candidate) => candidate.name === name);
+      const x = MARGIN + slot * index + (slot - BOX_WIDTH) / 2;
       boxes.push({
         type: name,
         layer,
@@ -182,7 +191,6 @@ export function layout(model: Model): GraphLayout {
           y: y + HEADER + row * ROW + ROW / 2,
         })),
       });
-      x += BOX_WIDTH + SIDE_GAP;
     }
     y += Math.max(0, ...heights) + LAYER_GAP;
   }
