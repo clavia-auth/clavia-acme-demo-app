@@ -1,6 +1,8 @@
 import type { GraphBox, GraphEdge, GraphLayout, Route } from "@/lib/fga/graph";
 import { cn } from "@/lib/utils";
 
+import { defineAnchor } from "./source";
+
 interface Point {
   x: number;
   y: number;
@@ -112,10 +114,10 @@ export function Graph({
   const faded = route !== null;
 
   return (
-    <figure className="grid gap-2">
+    <figure className="grid gap-2 overflow-x-auto lg:overflow-visible">
       <svg
         viewBox={`0 0 ${graph.width} ${graph.height}`}
-        className="w-full overflow-visible text-foreground"
+        className="w-full min-w-[34rem] overflow-visible text-foreground lg:min-w-0"
         aria-hidden
         role="presentation"
       >
@@ -227,11 +229,15 @@ export function Graph({
                 const on = route?.relations.has(name) ?? false;
                 const hover = hovered === name;
                 return (
-                  <g
+                  <a
                     key={row.relation}
+                    href={`#${defineAnchor(name)}`}
+                    // The diagram is hidden from screen readers (Why is its text); the define lines are reachable in
+                    // the source itself, so these links are for the mouse.
+                    tabIndex={-1}
                     onMouseEnter={() => onHover(name)}
                     onMouseLeave={() => onHover(null)}
-                    className="cursor-default"
+                    className="cursor-pointer"
                   >
                     <rect
                       x={box.x + 3}
@@ -254,7 +260,7 @@ export function Graph({
                     >
                       {row.relation}
                     </text>
-                  </g>
+                  </a>
                 );
               })}
             </g>
@@ -262,8 +268,9 @@ export function Graph({
         })}
       </svg>
       <figcaption className="text-xs text-muted-foreground">
+        <span className="font-semibold text-primary">━</span> the path of the selected answer.
         Dashed: <code className="font-mono">from</code>. Red with a bar:{" "}
-        <code className="font-mono">but not</code>. The Why panel says the selected route in words.
+        <code className="font-mono">but not</code>. Click a relation for its definition.
       </figcaption>
     </figure>
   );

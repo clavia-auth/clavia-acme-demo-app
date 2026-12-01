@@ -47,48 +47,99 @@ A presenter can bookmark each beat of the demo: `?report=dave-120&cell=bob.viewe
 
 ## Layout
 
-On a wide screen, three columns: the question, the answers, and the model. On a phone, one column in that order,
-and the model folds behind a disclosure.
+Two halves. The model takes the left half of the page, with its graph and its source side by side. The question,
+the answers and why sit in the right half, top to bottom. The page shows `acme.fga` beside what it answers, so a
+change on one side shows on the other.
+
+This page is wider than the others: it uses the whole width up to `max-w-screen-2xl`, where the rest of the app
+keeps to the masthead's `max-w-5xl`.
 
 ```
-┌ Masthead ─────────────────────────────────────────────────────────────────────────────────┐
-│ Model explorer                                                                             │
-│ What acme.fga answers for each person, and why.                                            │
-├──────────────────────┬───────────────────────────────────┬────────────────────────────────┤
-│ THE REPORT           │ ANSWERS                           │ THE MODEL                      │
-│ ( ) Alice  €600 field│            writer viewer decider  │  ┌report───────────┐           │
-│ ( ) Alice  €42  field│ Alice        ✓      ✓      ✗      │  │ employee  ──────┼──┐        │
-│ ( ) Dave   €120 b-o  │ Dave         ✗      ✗      ✗      │  │ owner_team ┄┄┐  │  │        │
-│ ( ) Bob    €80  field│ Bob          ✗      ✓     [✓]     │  │ company ┄┄┐  │  │  │        │
-│                      │ Carol        ✗      ✓      ✓      │  └───────────┼──┼──┘  │        │
-│ AMOUNT  €600         │ Charlie      ✗      ✓      ✓      │  ┌company┐ ┌team───┐  │        │
-│ ●━━━━━━━━━━━○──────  │                                   │  │auditor│ │manager│  │        │
-│ €0   €500 ▲   €1,000 │ WHY BOB IS A DECIDER              │  │approvr│ │member │  │        │
-│                      │ decider = (approver from company  │  └───┬───┘ └───┬───┘  │        │
-│ RELATIONSHIPS  (12)  │   or manager from owner_team)     │  ┌role─┴┐       │      │        │
-│ ☑ report:alice-600   │   but not employee                │  │member│       │      │        │
-│   #employee          │ 1 report:alice-600#owner_team     │  └──┬───┘       │      │        │
-│   @user:alice        │     → team:field                  │  ┌user┴─────────┴──────┴┐       │
-│ ☑ …                  │ 2 team:field#manager → user:bob   │  └──────────────────────┘       │
-│ [Apply]              │ 3 not employee: Alice filed it ✓  │  [Source ▾]  [Download test]   │
-└──────────────────────┴───────────────────────────────────┴────────────────────────────────┘
+┌ Masthead ────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Model explorer                                                                                [Download test]    │
+│ What acme.fga answers for each person, and why.                                                                  │
+├─────────────────────────────────────────────────────────────┬────────────────────────────────────────────────────┤
+│ THE MODEL                        │                          │ THE QUESTION                                       │
+│ ┌ report ─────────────────┐      │ acme.fga          [Edit] │ (•) Alice €600 field    ( ) Alice €42 field        │
+│ │ employee                │      │ ──────────────────────── │ ( ) Dave €120 back-office ( ) Bob €80 field        │
+│ │ owner_team ━━━━━━━━━━━━━┿━┓    │ type report              │ Amount €600               [ 60000 ] cents          │
+│ │ company ┄┄┄┄┄┄┐         │ ┃    │   relations              │ ●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━○─────────────────── │
+│ │ writer  viewer│         │ ┃    │     define employee:     │ €0                  €500 ▲ finance        €1,000   │
+│ │ decider ━━━━━━┿━━━━━━━━━┿━┫    │       [user]             │ ▸ Relationships (14 on)                    [Apply] │
+│ └───────────────┼─────────┘ ┃    │     define owner_team:   │ ────────────────────────────────────────────────── │
+│ ┌ company ──────┴┐  ┌ team ─┸─┐  │       [team]             │ ANSWERS            writer    viewer    decider     │
+│ │ auditor        │  │ member  │  │     …                    │ Alice                ✓         ✓         ✗         │
+│ │ approver       │  │ manager ┃  │ ▌   define decider:      │ Dave                 ✗         ✗         ✗         │
+│ └──────┬─────────┘  └────┰────┘  │ ▌     (approver from     │ Bob                  ✗         ✓        [✓]        │
+│ ┌ role ┴───┐             ┃       │ ▌      company or        │ Carol                ✗         ✓         ✓         │
+│ │ member   │             ┃       │ ▌      manager from      │ Charlie              ✗         ✓         ✓         │
+│ └────┬─────┘             ┃       │ ▌      owner_team)       │ ────────────────────────────────────────────────── │
+│ ┌ user ┴─────────────────┸┐      │ ▌     but not employee   │ WHY BOB IS A DECIDER                               │
+│ └─────────────────────────┘      │                          │ decider: (approver from company or manager from    │
+│ ━ the path of the selected answer                           │   owner_team) but not employee                     │
+│                                  │                          │ 1 report:alice-600#owner_team → team:field         │
+│                                  │                          │ 2 team:field#manager → user:bob                    │
+│                                  │                          │ 3 but not employee: Alice filed it, not Bob        │
+└─────────────────────────────────────────────────────────────┴────────────────────────────────────────────────────┘
 ```
 
-### 1. The report (the question)
+| Width              | The model (left)                                                                                              | The question, answers, why (right) |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| From `xl` (1280px) | Half the page: the graph and the source side by side, the graph about three fifths of it                      | Half the page, stacked             |
+| `lg` (1024–1279px) | Half the page: the source moves under the graph, in a disclosure open by default                              | Half the page, stacked             |
+| Below `lg`         | Last, after why: the graph, then the source in a closed disclosure. The graph scrolls sideways in its own box | First, one column                  |
 
-- **Report**: a radio list of the scenario's reports, each showing whose it is, its amount and its team, so the
-  choice reads as a sentence: "Alice's €600 report, field".
+On a narrow screen the question comes first, because a graph of five types does not read at phone width.
+
+### 1. The model
+
+**The graph.** Server-rendered SVG, one box per type, each listing its relations. Layers run from `report` at the
+top to `user` at the bottom, worked out from the model rather than fixed, so a type added to the model finds its
+place.
+
+| Edge            | Drawn as                                                                           | From the model                    |
+| --------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
+| Direct          | Solid line from the relation to the type it accepts, labelled with the restriction | `define employee: [user]`         |
+| Userset         | Solid line to the relation it names, `#member` on the label                        | `[role#member]`                   |
+| Conditional     | Solid line with the condition's name as a chip                                     | `[role#member with large_amount]` |
+| From (tupleset) | Dashed line through the tupleset relation, labelled `from`                         | `manager from owner_team`         |
+| Computed        | A short arrow inside the box, from one relation to another                         | `writer: employee`                |
+| Exclusion       | A red line ending in a bar                                                         | `but not employee`                |
+
+With a cell selected, the graph draws the path from **Why** in the primary blue, and everything else fades to
+40%. This is the page's bold element, as the stamp is on a report: one coloured route through a grey diagram.
+Nothing else on the page uses the primary colour, except Apply.
+
+**The source**, beside the graph, is the `.fga` text, syntax-highlighted on the server: keywords, type names,
+relation names and conditions in four tones from the theme. It is as tall as the graph and scrolls on its own. Long
+lines scroll sideways; they never wrap, so the text stays as it is in the file.
+
+- With a cell selected, the `define` lines the path went through get a bar in the primary blue in the margin, and
+  the source scrolls to the first of them.
+- Each relation in the graph links to its `define` line (`#define-report-decider`), so a click shows the definition
+  without JavaScript. With JavaScript, hovering either one highlights the other.
+- **Edit**, at the top of the source, turns it into an editor (see [Editing the model](#editing-the-model)).
+
+**Download test** sits in the page header, as it is about the whole page: a link to `/model/acme.fga.yaml` with
+the same query string. See [The test file](#the-test-file).
+
+### 2. The question
+
+- **Report**: radio buttons for the scenario's reports, two to a row, each showing whose it is, its amount and its
+  team, so the choice reads as a sentence: "Alice's €600 report, field".
 - **Amount**: a range from €0 to €1,000 in €10 steps, with a tick at **€500** labelled "finance decides from here",
   the threshold the scenario's approver relationship carries. Next to it, a number field for exact cents. The
   amount is sent with the check and is not stored on the report. A note says so: "Sent with the question, as the
   API sends the report's amount."
-- **Relationships**: every relationship of the scenario, grouped as the API's configuration doc groups them, by
-  who writes them: **Clavia** (role membership), **acme:provision** (company and teams), **the API** (the report's
-  own). Each has a checkbox to switch it off for the question. Relationship text is set in Geist Mono, as
-  `object#relation@user`, with a condition shown as a chip after it: `large_amount · threshold 50000`.
+- **Relationships**: a `<details>` disclosure, closed by default, that says how many are switched on. Open, it
+  lists every relationship of the scenario, grouped as the API's configuration doc groups them, by who writes
+  them: **Clavia** (role membership), **acme:provision** (company and teams), **the API** (the report's own).
+  Each has a checkbox to switch it off for the question. Relationship text is set in Geist Mono, as
+  `object#relation@user`, with a condition shown as a chip after it: `large_amount · threshold 50000`. When any
+  relationship is off, the summary says which: "13 on, `team:field#manager@user:bob` off".
 - **Apply** submits the form. With JavaScript, any change submits it, and the button is hidden.
 
-### 2. The answers
+### 3. The answers
 
 A grid: the cast down the side, the questions the API asks across the top, `writer`, `viewer` and `decider`. Each
 heading carries the model's own definition as a tooltip and as screen-reader text.
@@ -135,36 +186,10 @@ The step that decided gets the emphasis: the condition that was false, the exclu
 step names who wrote the relationship. That shows the point of the API's configuration doc: part of the policy is
 in the data.
 
-### 3. The model
-
-**The graph.** Server-rendered SVG, one box per type, each listing its relations. Layers run from `report` at the
-top to `user` at the bottom, worked out from the model rather than fixed, so a type added to the model finds its
-place.
-
-| Edge            | Drawn as                                                                           | From the model                    |
-| --------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
-| Direct          | Solid line from the relation to the type it accepts, labelled with the restriction | `define employee: [user]`         |
-| Userset         | Solid line to the relation it names, `#member` on the label                        | `[role#member]`                   |
-| Conditional     | Solid line with the condition's name as a chip                                     | `[role#member with large_amount]` |
-| From (tupleset) | Dashed line through the tupleset relation, labelled `from`                         | `manager from owner_team`         |
-| Computed        | A short arrow inside the box, from one relation to another                         | `writer: employee`                |
-| Exclusion       | A red line ending in a bar                                                         | `but not employee`                |
-
-With a cell selected, the graph draws the path from **Why** in the primary blue, and everything else fades to
-40%. This is the page's bold element, as the stamp is on a report: one coloured route through a grey diagram.
-Nothing else on the page uses the primary colour, except Apply.
-
-**Source** is a disclosure under the graph with the `.fga` text, syntax-highlighted on the server: keywords,
-type names, relation names and conditions in four tones from the theme. Hovering a relation in the graph
-highlights its `define` line, and the reverse.
-
-**Download test** is a link to `/model/acme.fga.yaml` with the same query string. See
-[The test file](#the-test-file).
-
 ## Editing the model
 
-With JavaScript, **Source** has an **Edit** button. The text becomes an editor, the page parses it as you type, and
-the graph and the grid follow. Without JavaScript, the button is not shown.
+With JavaScript, the source has an **Edit** button. The text becomes an editor in place, the page parses it as you
+type, and the graph and the grid follow. Without JavaScript, the button is not shown.
 
 - A parse error appears under the editor with its line and column. The grid and graph keep the last model that
   parsed, under a banner: "Showing the last version that parsed (line 41: expected a relation name)".

@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PEOPLE, REPORTS, TUPLES, WRITERS } from "@/lib/fga/scenario";
 import {
@@ -34,6 +33,19 @@ function Breakable({ text }: { text: string }) {
   );
 }
 
+/** "22 on", or "21 on, team:field#manager@user:bob off": the summary says which, not just how many. */
+function offSummary(off: string[]): string {
+  const on = TUPLES.length - off.length;
+  if (off.length === 0) return `${on} on`;
+  const names = off
+    .map((id) => TUPLES.find((tuple) => tuple.id === id))
+    .filter((tuple) => tuple !== undefined)
+    .map(relationshipText);
+  const shown = names.slice(0, 3).join(", ");
+  const more = names.length > 3 ? ` and ${names.length - 3} more` : "";
+  return `${on} on, ${shown}${more} off`;
+}
+
 const nameOf = (id: string): string =>
   PEOPLE.find((person) => person.id === id)?.name.split(" ")[0] ?? id;
 
@@ -45,9 +57,14 @@ const nameOf = (id: string): string =>
 export function QuestionForm({
   state,
   threshold,
+  relationshipsOpen,
+  onRelationshipsToggle,
 }: {
   state: ExplorerState;
   threshold: number | null;
+  /** Held by the explorer, so the list stays open across the remount an applied change causes. */
+  relationshipsOpen: boolean;
+  onRelationshipsToggle: (open: boolean) => void;
 }) {
   const router = useRouter();
   // False on the server and before hydration, true once a script runs: the Apply button is for the first case.
@@ -91,7 +108,7 @@ export function QuestionForm({
         const id = (event.target as HTMLElement).id;
         if (id !== "amount-exact" && id !== "amount-slider") apply(event.currentTarget);
       }}
-      className="grid gap-6"
+      className="grid gap-5"
     >
       <input type="hidden" name="form" value="1" />
       <input type="hidden" name="previous" value={state.report.id} />
@@ -100,76 +117,39 @@ export function QuestionForm({
         <input type="hidden" name="cell" value={`${state.cell.person}.${state.cell.relation}`} />
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>The report</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <fieldset className="grid gap-1.5">
-            <legend className="sr-only">Which report</legend>
-            {REPORTS.map((report) => (
-              <label
-                key={report.id}
-                className="flex cursor-pointer items-baseline gap-2.5 rounded-md px-2 py-1.5 text-sm has-checked:bg-accent has-checked:text-accent-foreground hover:bg-muted"
-              >
-                <input
-                  type="radio"
-                  name="report"
-                  value={report.id}
-                  defaultChecked={report.id === state.report.id}
-                  className="translate-y-0.5 accent-primary"
-                />
-                <span>
-                  {nameOf(report.employee)}&rsquo;s {euros(report.amount)} report
-                  <span className="text-muted-foreground">, {report.team ?? "no team"}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        </CardContent>
-      </Card>
+      <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        The question
+      </h2>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-baseline justify-between">
-            Amount
-            <span className="text-lg tabular-nums">{euros(state.amount)}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="relative pt-1 pb-6">
+      <fieldset className="grid gap-1.5 sm:grid-cols-2">
+        <legend className="sr-only">Which report</legend>
+        {REPORTS.map((report) => (
+          <label
+            key={report.id}
+            className="flex cursor-pointer items-baseline gap-2.5 rounded-md px-2 py-1.5 text-sm has-checked:bg-accent has-checked:text-accent-foreground hover:bg-muted"
+          >
             <input
-              type="range"
-              id="amount-slider"
-              name="slider"
-              aria-label="Amount, in euros"
-              aria-valuetext={euros(slider)}
-              min={0}
-              max={SLIDER_MAX}
-              step={SLIDER_STEP}
-              value={slider}
-              onChange={(event) => {
-                setSlider(Number(event.target.value));
-                if (exact.current) exact.current.value = event.target.value;
-              }}
-              onPointerUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
-              onKeyUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
-              className="w-full accent-primary"
+              type="radio"
+              name="report"
+              value={report.id}
+              defaultChecked={report.id === state.report.id}
+              className="translate-y-0.5 accent-primary"
             />
-            {threshold !== null && threshold <= SLIDER_MAX ? (
-              <span
-                className="absolute bottom-0 -translate-x-1/2 text-center text-[0.7rem] leading-tight whitespace-nowrap text-warning"
-                style={{ left: `${(threshold / SLIDER_MAX) * 100}%` }}
-                aria-hidden
-              >
-                ▲ {euros(threshold)}
-                <br />
-                finance decides from here
-              </span>
-            ) : null}
-          </div>
-          <label className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">Exact, in cents</span>
+            <span>
+              {nameOf(report.employee)}&rsquo;s {euros(report.amount)} report
+              <span className="text-muted-foreground">, {report.team ?? "no team"}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <span className="text-sm">
+            Amount <strong className="text-base tabular-nums">{euros(state.amount)}</strong>
+          </span>
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="sr-only">Exact amount</span>
             <Input
               ref={exact}
               id="amount-exact"
@@ -180,69 +160,111 @@ export function QuestionForm({
               step={1}
               defaultValue={state.amount}
               key={state.amount}
-              className="tabular-nums"
+              className="h-8 w-28 text-right tabular-nums"
             />
+            cents
           </label>
-          <p className="text-xs text-muted-foreground">
-            Sent with the question, as the API sends the report&rsquo;s amount.
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-baseline justify-between">
-            Relationships
-            <span className="text-sm font-normal text-muted-foreground tabular-nums">
-              {TUPLES.length - state.off.length} of {TUPLES.length}
+        </div>
+        <div className="relative pt-1 pb-5">
+          <input
+            type="range"
+            id="amount-slider"
+            name="slider"
+            aria-label="Amount, in euros"
+            aria-valuetext={euros(slider)}
+            min={0}
+            max={SLIDER_MAX}
+            step={SLIDER_STEP}
+            value={slider}
+            onChange={(event) => {
+              setSlider(Number(event.target.value));
+              if (exact.current) exact.current.value = event.target.value;
+            }}
+            onPointerUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
+            onKeyUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
+            className="w-full accent-primary"
+          />
+          <span
+            aria-hidden
+            className="absolute bottom-0 left-0 text-[0.7rem] text-muted-foreground"
+          >
+            {euros(0)}
+          </span>
+          <span
+            aria-hidden
+            className="absolute right-0 bottom-0 text-[0.7rem] text-muted-foreground"
+          >
+            {euros(SLIDER_MAX)}
+          </span>
+          {threshold !== null && threshold <= SLIDER_MAX ? (
+            <span
+              className="absolute bottom-0 -translate-x-1/2 text-[0.7rem] whitespace-nowrap text-warning"
+              style={{ left: `${(threshold / SLIDER_MAX) * 100}%` }}
+              aria-hidden
+            >
+              {euros(threshold)} ▲ finance decides from here
             </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {WRITERS.map(({ writer, title }) => (
-            <fieldset key={writer} className="grid gap-1">
-              <legend className="mb-1 text-xs font-medium text-muted-foreground">
-                Written by {title}
-              </legend>
-              {TUPLES.filter((tuple) => tuple.writtenBy === writer).map((tuple) => {
-                const chip = conditionChip(tuple);
-                const off = state.off.includes(tuple.id);
-                return (
-                  <label
-                    key={tuple.id}
-                    className={cn(
-                      "flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted",
-                      off && "text-muted-foreground line-through decoration-muted-foreground/60",
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      name="on"
-                      value={tuple.id}
-                      aria-label={relationshipText(tuple)}
-                      defaultChecked={!off}
-                      key={`${tuple.id}-${off}`}
-                      className="mt-1 accent-primary"
-                    />
-                    <span className="min-w-0 font-mono text-[0.72rem] leading-snug">
-                      <Breakable text={relationshipText(tuple)} />
-                      {chip ? (
-                        <span className="ml-1.5 inline-block rounded bg-warning/15 px-1 font-sans text-[0.68rem] text-warning no-underline">
-                          {chip}
-                        </span>
-                      ) : null}
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-          ))}
-        </CardContent>
-      </Card>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Sent with the question, as the API sends the report&rsquo;s amount.
+        </p>
+      </div>
 
-      <Button type="submit" className={cn(scripted && "sr-only")}>
-        Apply
-      </Button>
+      <div className="flex items-start gap-3">
+        <details
+          className="group min-w-0 flex-1"
+          open={relationshipsOpen}
+          onToggle={(event) => onRelationshipsToggle(event.currentTarget.open)}
+        >
+          <summary className="cursor-pointer text-sm">
+            <span className="font-medium">Relationships</span>{" "}
+            <span className="text-muted-foreground">{offSummary(state.off)}</span>
+          </summary>
+          <div className="mt-3 grid gap-4">
+            {WRITERS.map(({ writer, title }) => (
+              <fieldset key={writer} className="grid gap-1">
+                <legend className="mb-1 text-xs font-medium text-muted-foreground">
+                  Written by {title}
+                </legend>
+                {TUPLES.filter((tuple) => tuple.writtenBy === writer).map((tuple) => {
+                  const chip = conditionChip(tuple);
+                  const off = state.off.includes(tuple.id);
+                  return (
+                    <label
+                      key={tuple.id}
+                      className={cn(
+                        "flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted",
+                        off && "text-muted-foreground line-through decoration-muted-foreground/60",
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        name="on"
+                        value={tuple.id}
+                        aria-label={relationshipText(tuple)}
+                        defaultChecked={!off}
+                        className="mt-1 accent-primary"
+                      />
+                      <span className="min-w-0 font-mono text-[0.72rem] leading-snug">
+                        <Breakable text={relationshipText(tuple)} />
+                        {chip ? (
+                          <span className="ml-1.5 inline-block rounded bg-warning/15 px-1 font-sans text-[0.68rem] text-warning no-underline">
+                            {chip}
+                          </span>
+                        ) : null}
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+            ))}
+          </div>
+        </details>
+        <Button type="submit" size="sm" className={cn(scripted && "sr-only")}>
+          Apply
+        </Button>
+      </div>
     </form>
   );
 }

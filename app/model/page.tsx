@@ -29,13 +29,16 @@ export default async function ModelPage({
   const source = await readModel();
 
   return (
-    <div className="relative left-1/2 w-[min(88rem,calc(100vw-2rem))] -translate-x-1/2">
-      <PageHeader
-        title="Model explorer"
-        description="What acme.fga answers for each person, and why. A sandbox: nothing here changes what is in force."
-      />
+    // Wider than the other pages: the model and what it answers side by side need the room, up to 2xl.
+    <div className="relative left-1/2 w-[min(var(--breakpoint-2xl),calc(100vw-2rem))] -translate-x-1/2">
       {source === null ? (
-        <Refusal message="The API did not answer with its model. Is it running?" />
+        <>
+          <PageHeader
+            title="Model explorer"
+            description="What acme.fga answers for each person, and why."
+          />
+          <Refusal message="The API did not answer with its model. Is it running?" />
+        </>
       ) : (
         <Explorer source={source} state={state} />
       )}

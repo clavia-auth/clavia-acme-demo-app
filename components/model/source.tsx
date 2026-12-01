@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import type { Model } from "@/lib/fga/model";
 import { cn } from "@/lib/utils";
@@ -60,41 +60,75 @@ function highlight(line: string, types: Set<string>, conditions: Set<string>): R
   });
 }
 
+/** The anchor of a relation's `define` line, which the diagram links to: `define-report-decider`. */
+export function defineAnchor(relation: string): string {
+  return `define-${relation.replace("#", "-")}`;
+}
+
 /**
- * The model's text, highlighted on the server, with line numbers. A `define` line is linked to its relation in the
- * diagram: hovering one highlights the other.
+ * The model's text, highlighted on the server, with line numbers. It never wraps — the text stays as it is in the
+ * file, and long lines scroll sideways — and it scrolls on its own, so it can sit beside the diagram at its height.
+ *
+ * Each `define` line is an anchor the diagram links to, and hovering one highlights its relation there, and the
+ * reverse. The lines the selected answer's route went through get a bar in the margin, and the source scrolls (its
+ * own box, never the page) to the first of them.
  */
 export function Source({
   source,
   model,
   hovered,
   onHover,
+  marked,
+  className,
 }: {
   source: string;
   model: Model | null;
   hovered: string | null;
   onHover: (relation: string | null) => void;
+  /** `type#relation` of the relations on the selected route. */
+  marked: ReadonlySet<string>;
+  className?: string;
 }) {
+  const box = useRef<HTMLPreElement>(null);
   const types = new Set(model?.types.map((type) => type.name) ?? []);
   const conditions = new Set(model?.conditions.map((condition) => condition.name) ?? []);
   const relationAt = new Map<number, string>();
   for (const type of model?.types ?? []) {
-    for (const relation of type.relations)
+    for (const relation of type.relations) {
       relationAt.set(relation.line, `${type.name}#${relation.name}`);
+    }
   }
 
+  const markedKey = [...marked].sort().join(",");
+  useEffect(() => {
+    const container = box.current;
+    const first = container?.querySelector<HTMLElement>("[data-marked]");
+    if (container && first)
+      container.scrollTo({ top: Math.max(0, first.offsetTop - 24), behavior: "smooth" });
+  }, [markedKey]);
+
   return (
-    <pre className="overflow-x-auto rounded-md bg-muted/60 py-3 font-mono text-[0.7rem] leading-relaxed">
+    <pre
+      ref={box}
+      className={cn(
+        "relative overflow-auto rounded-md bg-muted/60 py-3 font-mono text-[0.7rem] leading-relaxed",
+        className,
+      )}
+    >
       <code>
         {source.split(/\r?\n/).map((line, index) => {
           const relation = relationAt.get(index + 1) ?? null;
+          const on = relation !== null && marked.has(relation);
           return (
             <span
               key={index}
+              id={relation ? defineAnchor(relation) : undefined}
+              data-marked={on || undefined}
               onMouseEnter={relation ? () => onHover(relation) : undefined}
               onMouseLeave={relation ? () => onHover(null) : undefined}
               className={cn(
-                "grid grid-cols-[2.25rem_1fr] pr-3",
+                "grid w-max min-w-full scroll-mt-6 grid-cols-[2.25rem_1fr] border-l-2 border-transparent pr-3 target:bg-accent",
+                on && "border-primary bg-primary/5",
                 relation && hovered === relation && "bg-accent",
               )}
             >
