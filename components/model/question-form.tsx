@@ -121,94 +121,96 @@ export function QuestionForm({
         The question
       </h2>
 
-      <fieldset className="grid gap-1.5 sm:grid-cols-2">
-        <legend className="sr-only">Which report</legend>
-        {REPORTS.map((report) => (
-          <label
-            key={report.id}
-            className="flex cursor-pointer items-baseline gap-2.5 rounded-md px-2 py-1.5 text-sm has-checked:bg-accent has-checked:text-accent-foreground hover:bg-muted"
-          >
-            <input
-              type="radio"
-              name="report"
-              value={report.id}
-              defaultChecked={report.id === state.report.id}
-              className="translate-y-0.5 accent-primary"
-            />
-            <span>
-              {nameOf(report.employee)}&rsquo;s {euros(report.amount)} report
-              <span className="text-muted-foreground">, {report.team ?? "no team"}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <div className="grid gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <span className="text-sm">
-            Amount <strong className="text-base tabular-nums">{euros(state.amount)}</strong>
-          </span>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="sr-only">Exact amount</span>
-            <Input
-              ref={exact}
-              id="amount-exact"
-              type="number"
-              name="amount"
-              min={0}
-              max={AMOUNT_MAX}
-              step={1}
-              defaultValue={state.amount}
-              key={state.amount}
-              className="h-8 w-28 text-right tabular-nums"
-            />
-            cents
-          </label>
-        </div>
-        <div className="relative pt-1 pb-5">
-          <input
-            type="range"
-            id="amount-slider"
-            name="slider"
-            aria-label="Amount, in euros"
-            aria-valuetext={euros(slider)}
-            min={0}
-            max={SLIDER_MAX}
-            step={SLIDER_STEP}
-            value={slider}
-            onChange={(event) => {
-              setSlider(Number(event.target.value));
-              if (exact.current) exact.current.value = event.target.value;
-            }}
-            onPointerUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
-            onKeyUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
-            className="w-full accent-primary"
-          />
-          <span
-            aria-hidden
-            className="absolute bottom-0 left-0 text-[0.7rem] text-muted-foreground"
-          >
-            {euros(0)}
-          </span>
-          <span
-            aria-hidden
-            className="absolute right-0 bottom-0 text-[0.7rem] text-muted-foreground"
-          >
-            {euros(SLIDER_MAX)}
-          </span>
-          {threshold !== null && threshold <= SLIDER_MAX ? (
-            <span
-              className="absolute bottom-0 -translate-x-1/2 text-[0.7rem] whitespace-nowrap text-warning"
-              style={{ left: `${(threshold / SLIDER_MAX) * 100}%` }}
-              aria-hidden
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
+        <fieldset className="grid content-start gap-1.5 sm:grid-cols-2">
+          <legend className="sr-only">Which report</legend>
+          {REPORTS.map((report) => (
+            <label
+              key={report.id}
+              className="flex cursor-pointer items-baseline gap-2.5 rounded-md px-2 py-1.5 text-sm has-checked:bg-accent has-checked:text-accent-foreground hover:bg-muted"
             >
-              {euros(threshold)} ▲ finance decides from here
+              <input
+                type="radio"
+                name="report"
+                value={report.id}
+                defaultChecked={report.id === state.report.id}
+                className="translate-y-0.5 accent-primary"
+              />
+              <span>
+                {nameOf(report.employee)}&rsquo;s {euros(report.amount)} report
+                <span className="text-muted-foreground">, {report.team ?? "no team"}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span className="text-sm">
+              Amount <strong className="text-base tabular-nums">{euros(state.amount)}</strong>
             </span>
-          ) : null}
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="sr-only">Exact amount</span>
+              <Input
+                ref={exact}
+                id="amount-exact"
+                type="number"
+                name="amount"
+                min={0}
+                max={AMOUNT_MAX}
+                step={1}
+                defaultValue={state.amount}
+                key={state.amount}
+                className="h-8 w-28 text-right tabular-nums"
+              />
+              cents
+            </label>
+          </div>
+          <div className="relative pt-1 pb-5">
+            <input
+              type="range"
+              id="amount-slider"
+              name="slider"
+              aria-label="Amount, in euros"
+              aria-valuetext={euros(slider)}
+              min={0}
+              max={SLIDER_MAX}
+              step={SLIDER_STEP}
+              value={slider}
+              onChange={(event) => {
+                setSlider(Number(event.target.value));
+                if (exact.current) exact.current.value = event.target.value;
+              }}
+              onPointerUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
+              onKeyUp={(event) => event.currentTarget.form && apply(event.currentTarget.form)}
+              className="w-full accent-primary"
+            />
+            <span
+              aria-hidden
+              className="absolute bottom-0 left-0 text-[0.7rem] text-muted-foreground"
+            >
+              {euros(0)}
+            </span>
+            <span
+              aria-hidden
+              className="absolute right-0 bottom-0 text-[0.7rem] text-muted-foreground"
+            >
+              {euros(SLIDER_MAX)}
+            </span>
+            {threshold !== null && threshold <= SLIDER_MAX ? (
+              <span
+                className="absolute bottom-0 -translate-x-1/2 text-[0.7rem] whitespace-nowrap text-warning"
+                style={{ left: `${(threshold / SLIDER_MAX) * 100}%` }}
+                aria-hidden
+              >
+                {euros(threshold)} ▲ finance decides from here
+              </span>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Sent with the question, as the API sends the report&rsquo;s amount.
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Sent with the question, as the API sends the report&rsquo;s amount.
-        </p>
       </div>
 
       <div className="flex items-start gap-3">
@@ -221,9 +223,9 @@ export function QuestionForm({
             <span className="font-medium">Relationships</span>{" "}
             <span className="text-muted-foreground">{offSummary(state.off)}</span>
           </summary>
-          <div className="mt-3 grid gap-4">
+          <div className="mt-3 grid gap-4 md:grid-cols-3">
             {WRITERS.map(({ writer, title }) => (
-              <fieldset key={writer} className="grid gap-1">
+              <fieldset key={writer} className="grid content-start gap-1">
                 <legend className="mb-1 text-xs font-medium text-muted-foreground">
                   Written by {title}
                 </legend>

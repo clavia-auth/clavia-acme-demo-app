@@ -199,8 +199,22 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
         </Alert>
       ) : null}
 
-      {/* Two halves: the model on the left, the question, the answers and why on the right. Narrower, the
-          question comes first: a graph of five types does not read at phone width. */}
+      {/* The question across the whole width, first: what is asked comes before what is answered. */}
+      <Card className="mb-6">
+        <CardContent>
+          {/* Keyed on the question, so every field starts again from the URL after a navigation. */}
+          <QuestionForm
+            key={`${state.report.id}:${state.amount}:${state.off.join(",")}`}
+            state={state}
+            threshold={threshold}
+            relationshipsOpen={relationshipsOpen}
+            onRelationshipsToggle={setRelationshipsOpen}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Then two halves: the model on the left, the answers and why on the right. Narrower, the answers come
+          first: a graph of five types does not read at phone width. */}
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Card className="order-last min-w-0 lg:order-first">
           <CardHeader>
@@ -300,15 +314,6 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
 
         <Card className="min-w-0">
           <CardContent className="grid gap-6">
-            {/* Keyed on the question, so every field starts again from the URL after a navigation. */}
-            <QuestionForm
-              key={`${state.report.id}:${state.amount}:${state.off.join(",")}`}
-              state={state}
-              threshold={threshold}
-              relationshipsOpen={relationshipsOpen}
-              onRelationshipsToggle={setRelationshipsOpen}
-            />
-            <Separator />
             <section aria-labelledby="answers-title" className="grid gap-3">
               <div>
                 <h2
