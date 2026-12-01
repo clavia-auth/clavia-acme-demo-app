@@ -117,7 +117,9 @@ export function Graph({
     <figure className="grid gap-2 overflow-x-auto lg:overflow-visible">
       <svg
         viewBox={`0 0 ${graph.width} ${graph.height}`}
-        className="w-full min-w-[34rem] overflow-visible text-foreground lg:min-w-0"
+        className="mx-auto w-full min-w-[34rem] overflow-visible text-foreground lg:min-w-0"
+        // Drawn for its own width; on a wide card it grows a little, never to twice its size.
+        style={{ maxWidth: `${Math.round(graph.width * 1.4)}px` }}
         aria-hidden
         role="presentation"
       >

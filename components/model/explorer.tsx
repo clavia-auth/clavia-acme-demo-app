@@ -96,14 +96,14 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
   const [hovered, setHovered] = useState<string | null>(null);
   const [relationshipsOpen, setRelationshipsOpen] = useState(false);
 
-  // The source's disclosure is open as the server renders it, which is what lg and up want. Below lg it starts
-  // closed (the graph comes first there); from xl it is no disclosure at all, so it is always open.
+  // The source's disclosure is open as the server renders it. Below lg it starts closed, under the graph; from lg
+  // it sits beside the graph and is no disclosure at all, so it is always open.
   const sourcePanel = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const panel = sourcePanel.current;
     if (!panel) return;
     const narrow = window.matchMedia("(width < 64rem)");
-    const wide = window.matchMedia("(width >= 80rem)");
+    const wide = window.matchMedia("(width >= 64rem)");
     if (narrow.matches) panel.open = false;
     const reopen = (): void => {
       if (wide.matches) panel.open = true;
@@ -213,10 +213,9 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
         </CardContent>
       </Card>
 
-      {/* Then two halves: the model on the left, the answers and why on the right. Narrower, the answers come
-          first: a graph of five types does not read at phone width. */}
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <Card className="order-last min-w-0 lg:order-first">
+      {/* Then the model, and the answers under it, each across the whole width. */}
+      <div className="grid gap-6">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               The model
@@ -225,7 +224,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
               {edited ? "acme.fga, as edited in this tab." : "acme.fga, as the API serves it."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             {graph ? (
               <Graph graph={graph} route={route} hovered={hovered} onHover={setHovered} />
             ) : (
@@ -235,9 +234,9 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
             )}
 
             {/* Beside the graph and as tall as it from xl; under it, in a disclosure, below. */}
-            <details ref={sourcePanel} open className="group relative min-w-0 xl:min-h-80">
-              <summary className="cursor-pointer text-sm font-medium xl:hidden">Source</summary>
-              <div className="mt-3 flex flex-col gap-2 xl:absolute xl:inset-0 xl:mt-0">
+            <details ref={sourcePanel} open className="group relative min-w-0 lg:min-h-80">
+              <summary className="cursor-pointer text-sm font-medium lg:hidden">Source</summary>
+              <div className="mt-3 flex flex-col gap-2 lg:absolute lg:inset-0 lg:mt-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-medium">acme.fga</span>
                   {/* Without a script there is nothing to edit with, so the button is not offered. */}
@@ -281,7 +280,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
                       wrap="off"
                       aria-invalid={"error" in attempt}
                       aria-describedby="model-editor-status"
-                      className="min-h-80 w-full flex-1 resize-y rounded-md border border-input bg-muted/40 p-3 font-mono text-[0.7rem] leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive xl:min-h-0 xl:resize-none"
+                      className="min-h-80 w-full flex-1 resize-y rounded-md border border-input bg-muted/40 p-3 font-mono text-[0.7rem] leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive lg:min-h-0 lg:resize-none"
                     />
                     <p
                       id="model-editor-status"
@@ -304,7 +303,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
                     hovered={hovered}
                     onHover={setHovered}
                     marked={route?.relations ?? NOTHING}
-                    className="max-h-[32rem] xl:max-h-none xl:min-h-0 xl:flex-1"
+                    className="max-h-[32rem] lg:max-h-none lg:min-h-0 lg:flex-1"
                   />
                 )}
               </div>
@@ -313,7 +312,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
         </Card>
 
         <Card className="min-w-0">
-          <CardContent className="grid gap-6">
+          <CardContent className="grid gap-6 lg:grid-cols-2 lg:gap-8">
             <section aria-labelledby="answers-title" className="grid gap-3">
               <div>
                 <h2
@@ -337,7 +336,7 @@ export function Explorer({ source, state }: { source: string; state: ExplorerSta
                 </p>
               )}
             </section>
-            <Separator />
+            <Separator className="lg:hidden" />
             <Why result={selected} personName={selectedName} />
           </CardContent>
         </Card>

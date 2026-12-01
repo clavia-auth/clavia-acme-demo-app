@@ -47,9 +47,9 @@ A presenter can bookmark each beat of the demo: `?report=dave-120&cell=bob.viewe
 
 ## Layout
 
-The question across the whole width, first: the report, the amount and the relationships. Under it, two halves.
-The model takes the left half, with its graph and its source side by side; the answers and why sit in the right
-half, top to bottom. The page shows `acme.fga` beside what it answers, so a change on one side shows on the other.
+Three rows, each across the whole width: the question, the model, and the answers. The question comes first: the
+report, the amount and the relationships. The model follows, its graph and its source side by side. The answers
+and why sit under it, side by side, so `acme.fga` and what it answers are read top to bottom.
 
 This page is wider than the others: it uses the whole width up to `max-w-screen-2xl`, where the rest of the app
 keeps to the masthead's `max-w-5xl`.
@@ -63,34 +63,33 @@ keeps to the masthead's `max-w-5xl`.
 │ (•) Alice €600 field      ( ) Alice €42 field          Amount €600                            [ 60000 ] cents    │
 │ ( ) Dave €120 back-office ( ) Bob €80 field            ●━━━━━━━━━━━━━━━━━━━━━━━━━━○──────────────────────────    │
 │                                                        €0             €500 ▲ finance                  €1,000     │
-│ ▾ Relationships  21 on, team:field#manager@user:bob off                                                [Apply]   │
-│   Written by Clavia          Written by acme:provision              Written by the API                           │
-│   ☑ role:finance#member@…    ☑ company:acme#auditor@…               ☑ report:alice-600#employee@user:alice  …    │
-├─────────────────────────────────────────────────────────────┬────────────────────────────────────────────────────┤
-│ THE MODEL                        │                          │ ANSWERS            writer    viewer    decider     │
-│ ┌ report ─────────────────┐      │ acme.fga          [Edit] │ Alice                ✓         ✓         ✗         │
-│ │ owner_team ━━━━━━━━━━━━━┿━┓    │ type report              │ Dave                 ✗         ✗         ✗         │
-│ │ decider ━━━━━━━━━━━━━━━━┿━┫    │   relations              │ Bob                  ✗         ✓        [✓]        │
-│ └─────────────────────────┘ ┃    │ ▌   define owner_team:   │ Carol                ✗         ✓         ✓         │
-│ ┌ company ───────┐  ┌ team ─┸─┐  │ ▌     [team]             │ Charlie              ✗         ✓         ✓         │
-│ │ approver       │  │ manager ┃  │     …                    │ ────────────────────────────────────────────────── │
-│ └──────┬─────────┘  └────┰────┘  │ ▌   define decider:      │ WHY BOB IS A DECIDER                               │
-│ ┌ role ┴───┐             ┃       │ ▌     (approver from     │ decider: (approver from company or manager from    │
-│ │ member   │             ┃       │ ▌      company or        │   owner_team) but not employee                     │
-│ └────┬─────┘             ┃       │ ▌      manager from      │ 1 report:alice-600#owner_team → team:field         │
-│ ┌ user ┴─────────────────┸┐      │ ▌      owner_team)       │ 2 team:field#manager → user:bob                    │
-│ └─────────────────────────┘      │ ▌     but not employee   │ 3 but not employee: Alice filed it, not Bob        │
-│ ━ the path of the selected answer                           │                                                    │
-└─────────────────────────────────────────────────────────────┴────────────────────────────────────────────────────┘
+│ ▸ Relationships  21 on, team:field#manager@user:bob off                                                [Apply]   │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ THE MODEL                                                    │ acme.fga                                   [Edit] │
+│              ┌ report ─────────────────┐                     │ type report                                       │
+│              │ owner_team ━━━━━━━━━━━━━┿━┓                   │   relations                                       │
+│              │ decider ━━━━━━━━━━━━━━━━┿━┫                   │ ▌   define owner_team: [team]                     │
+│              └─────────────────────────┘ ┃                   │ ▌   define decider: (approver from company or     │
+│              ┌ company ───────┐  ┌ team ─┸─┐                 │ ▌     manager from owner_team) but not employee   │
+│              │ approver       │  │ manager ┃                 │     …                                             │
+│              └──────┬─────────┘  └────┰────┘                 │                                                   │
+│              ┌ user ┴─────────────────┸┐                     │                                                   │
+│              └─────────────────────────┘                     │                                                   │
+│ ━ the path of the selected answer                            │                                                   │
+├──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────┤
+│ ANSWERS            writer    viewer    decider               │ WHY BOB IS A DECIDER                              │
+│ Alice                ✓         ✓         ✗                   │ decider: (approver from company or manager from   │
+│ Dave                 ✗         ✗         ✗                   │   owner_team) but not employee                    │
+│ Bob                  ✗         ✓        [✓]                  │ 1 report:alice-600#owner_team → team:field        │
+│ Carol                ✗         ✓         ✓                   │ 2 team:field#manager → user:bob                   │
+│ Charlie              ✗         ✓         ✓                   │ 3 but not employee: Alice filed it, not Bob       │
+└──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────┘
 ```
 
-| Width              | The question (top)                                     | The model (left)                                                                                              | The answers and why (right) |
-| ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| From `xl` (1280px) | Whole width: reports and amount side by side           | Half the page: the graph and the source side by side, the graph about three fifths of it                      | Half the page, stacked      |
-| `lg` (1024–1279px) | Whole width: reports and amount side by side           | Half the page: the source moves under the graph, in a disclosure open by default                              | Half the page, stacked      |
-| Below `lg`         | First, one column; the relationships one group per row | Last, after why: the graph, then the source in a closed disclosure. The graph scrolls sideways in its own box | After the question          |
-
-On a narrow screen the answers come before the model, because a graph of five types does not read at phone width.
+| Width              | The question                                    | The model                                                                                       | The answers and why        |
+| ------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------- |
+| From `lg` (1024px) | Reports and amount side by side                 | The graph and the source side by side, the graph about three fifths, at most 1.4 times its size | Side by side               |
+| Below `lg`         | One column; the relationships one group per row | The graph, scrolling sideways in its own box, then the source in a closed disclosure            | One column, why under them |
 
 ### 1. The model
 
